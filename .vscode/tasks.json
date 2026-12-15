@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Generate Tabs",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/generate_tabs.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Run PC (Gradle lwjgl3:run)",
+      "type": "shell",
+      "command": "${workspaceFolder}/Run-PC.bat",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run AngelChip (J2ME MIDlet)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$env:JAVA_HOME='C:\\Program Files\\Java\\jdk-21.0.12.1'; $env:PATH=\"$env:JAVA_HOME\\bin;$env:PATH\"; .\\gradlew.bat runAngelChip"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Army 2 Server (Local)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location -LiteralPath 'C:\\Users\\Administrator\\Desktop\\mobi-army(5)\\mobi-army(5)'; .\\run.bat"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

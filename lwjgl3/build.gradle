@@ -1,0 +1,192 @@
+buildscript {
+  repositories {
+    gradlePluginPortal()
+    mavenCentral()
+  }
+  dependencies {
+  }
+}
+plugins {
+  id "application"
+}
+
+sourceSets.main.resources.srcDirs += [rootProject.file('assets').path]
+mainClassName = 'screen.lwjgl3.Lwjgl3Launcher'
+application.setMainClass(mainClassName)
+eclipse.project.name = appName + '-lwjgl3'
+java.sourceCompatibility = 17
+java.targetCompatibility = 17
+
+configurations {
+  proguardTool
+}
+
+dependencies {
+  implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+  implementation "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop"
+  implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+  implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+  implementation project(':core')
+  proguardTool "com.guardsquare:proguard-base:7.6.1"
+}
+
+def os = System.properties['os.name'].toLowerCase()
+
+run {
+  workingDir = rootProject.file('assets').path
+  if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
+}
+
+def obfDir = layout.buildDirectory.dir('obf')
+def appRawJarFile = layout.buildDirectory.file('obf/app_raw.jar')
+def appObfJarFile = layout.buildDirectory.file('obf/app_obf.jar')
+def appProtectedJarFile = layout.buildDirectory.file('obf/app_protected.jar')
+def mappingPcFile = layout.buildDirectory.file('obf/mapping_pc.txt')
+
+// 1. Package ONLY our compiled game classes (:core + :lwjgl3) for obfuscation
+tasks.register('packageAppRawJar', Jar) {
+  dependsOn ':core:compileJava', 'compileJava'
+  archiveFileName.set('app_raw.jar')
+  destinationDirectory.set(obfDir)
+  duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+  from project(':core').sourceSets.main.output.classesDirs
+  from sourceSets.main.output.classesDirs
+}
+
+// 2. Compile tools/PostProcessor.java for bytecode string encryption & anti-decompile
+tasks.register('compilePostProcessor', JavaCompile) {
+  source = files(rootProject.file('tools/PostProcessor.java'))
+  classpath = files(rootProject.file('lib/asm-9.6.jar'), rootProject.file('lib/asm-tree-9.6.jar'))
+  destinationDirectory.set(layout.buildDirectory.dir('obf/tools'))
+  sourceCompatibility = '8'
+  targetCompatibility = '8'
+  options.encoding = 'UTF-8'
+}
+
+// 3. Obfuscate game classes with ProGuard 7.6.1 (supports JDK 8-23)
+tasks.register('obfuscateAppJar', JavaExec) {
+  dependsOn 'packageAppRawJar'
+  inputs.file(appRawJarFile)
+  inputs.file(rootProject.file('tools/proguard_pc.pro'))
+  outputs.file(appObfJarFile)
+  classpath = configurations.proguardTool
+  mainClass.set('proguard.ProGuard')
+  doFirst {
+    def outFile = appObfJarFile.get().asFile
+    outFile.parentFile.mkdirs()
+    if (outFile.exists()) outFile.delete()
+
+    def pgArgs = [
+        '@' + rootProject.file('tools/proguard_pc.pro').absolutePath,
+        '-injars', appRawJarFile.get().asFile.absolutePath,
+        '-outjars', outFile.absolutePath,
+        '-printmapping', mappingPcFile.get().asFile.absolutePath
+    ]
+
+    // Add JDK standard library (jmods on Java 9+, rt.jar on Java 8)
+    def javaHome = new File(System.getProperty('java.home'))
+    def jmodsDir = new File(javaHome, 'jmods')
+    if (!jmodsDir.exists()) {
+      jmodsDir = new File(javaHome.parentFile, 'jmods')
+    }
+    if (jmodsDir.exists()) {
+      ['java.base.jmod', 'java.desktop.jmod', 'java.management.jmod', 'java.logging.jmod', 'java.net.http.jmod'].each { mod ->
+        def mf = new File(jmodsDir, mod)
+        if (mf.exists()) {
+          pgArgs << '-libraryjars'
+          pgArgs << (mf.absolutePath + '(!**.jar;!module-info.class)')
+        }
+      }
+    } else {
+      def rtJar = new File(javaHome, 'lib/rt.jar')
+      if (rtJar.exists()) {
+        pgArgs << '-libraryjars'
+        pgArgs << rtJar.absolutePath
+      }
+    }
+
+    // Add third-party library jars (excluding :core project output)
+    def coreBuildPath = project(':core').buildDir.absolutePath
+    configurations.runtimeClasspath.files.each { File f ->
+      if (f.isFile() && f.name.endsWith('.jar') && !f.absolutePath.startsWith(coreBuildPath)) {
+        pgArgs << '-libraryjars'
+        pgArgs << f.absolutePath
+      }
+    }
+
+    args = pgArgs
+  }
+}
+
+// 4. Encrypt string literals, obfuscate numbers/flow, strip debug info & inject anti-decompiler signatures
+tasks.register('encryptAppJar', JavaExec) {
+  dependsOn 'obfuscateAppJar', 'compilePostProcessor'
+  inputs.file(appObfJarFile)
+  outputs.file(appProtectedJarFile)
+  classpath = files(
+      layout.buildDirectory.dir('obf/tools'),
+      rootProject.file('lib/asm-9.6.jar'),
+      rootProject.file('lib/asm-tree-9.6.jar')
+  )
+  mainClass.set('tools.PostProcessor')
+  doFirst {
+    def coreBuildPath = project(':core').buildDir.absolutePath
+    def libCp = configurations.runtimeClasspath.files.findAll { File f ->
+      f.isFile() && f.name.endsWith('.jar') && !f.absolutePath.startsWith(coreBuildPath)
+    }.collect { it.absolutePath }.join(File.pathSeparator)
+    def postArgs = [
+        appObfJarFile.get().asFile.absolutePath,
+        appProtectedJarFile.get().asFile.absolutePath,
+        '--no-manifest',
+        '--keep-version',
+        '--corrupt-sig'
+    ]
+    if (libCp) {
+      postArgs << ("--cp=" + libCp)
+    }
+    args = postArgs
+  }
+}
+
+// 5. Assemble final obfuscated & encrypted fat JAR for PC Desktop
+tasks.register('buildPcJarObf', Jar) {
+  group = 'distribution'
+  description = 'Build obfuscated & string-encrypted PC Desktop JAR -> Army2Promax_Release/Army2Promax-PC.jar'
+  dependsOn 'encryptAppJar', 'processResources', configurations.runtimeClasspath
+  archiveFileName.set("Army2Promax-PC.jar")
+  destinationDirectory.set(rootProject.file('Army2Promax_Release'))
+  duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+  from { zipTree(appProtectedJarFile.get().asFile) }
+  from sourceSets.main.output.resourcesDir
+  from {
+    def coreBuildPath = project(':core').buildDir.absolutePath
+    configurations.runtimeClasspath.files.findAll { File f ->
+      f.isFile() && f.name.endsWith('.jar') && !f.absolutePath.startsWith(coreBuildPath)
+    }.collect { zipTree(it) }
+  }
+
+  exclude('META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/maven/**')
+
+  manifest {
+    attributes 'Main-Class': project.mainClassName
+  }
+  doLast {
+    archiveFile.get().asFile.setExecutable(true, false)
+  }
+}
+
+jar {
+  // Keep default jar lightweight; use :lwjgl3:dist or :lwjgl3:buildPcJarObf for obfuscated PC release JAR
+  archiveFileName.set("Army2Promax-PC-raw.jar")
+  duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+  manifest {
+    attributes 'Main-Class': project.mainClassName
+  }
+}
+
+tasks.register('dist') {
+  group = 'distribution'
+  description = 'Build obfuscated & encrypted Army2Promax-PC.jar'
+  dependsOn 'buildPcJarObf'
+}

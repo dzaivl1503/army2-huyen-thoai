@@ -1,0 +1,225 @@
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+    maven { url 'https://s01.oss.sonatype.org' }
+    gradlePluginPortal()
+    mavenLocal()
+    maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
+    maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
+  }
+  dependencies {
+    classpath 'com.android.tools.build:gradle:8.7.2'
+  }
+}
+
+allprojects {
+  apply plugin: 'eclipse'
+  apply plugin: 'idea'
+
+  idea {
+    module {
+      outputDir file('build/classes/java/main')
+      testOutputDir file('build/classes/java/test')
+    }
+  }
+}
+
+configure(subprojects.findAll { it.name != 'android' }) {
+  apply plugin: 'java-library'
+  sourceCompatibility = 8
+  targetCompatibility = 8
+
+  tasks.register('generateAssetList') {
+    inputs.dir("${project.rootDir}/assets/")
+    File assetsFolder = new File("${project.rootDir}/assets/")
+    File assetsFile = new File(assetsFolder, "assets.txt")
+    if (assetsFile.exists()) {
+      assetsFile.delete()
+    }
+
+    fileTree(assetsFolder).matching {
+      include '**/*.png'
+      include '**/*.wav'
+      include '**/*.mid'
+      include '**/*.txt'
+    }.collect {
+      assetsFolder.toPath().relativize(it.toPath()).toString()
+    }.sort().each {
+      assetsFile.append(it + "\n")
+    }
+  }
+  processResources.dependsOn 'generateAssetList'
+
+  compileJava {
+    options.encoding = 'UTF-8'
+    options.incremental = true
+  }
+}
+
+subprojects {
+  version = "$projectVersion"
+  ext.appName = 'Army2Promax'
+  repositories {
+    google()
+    mavenCentral()
+    maven { url 'https://s01.oss.sonatype.org' }
+    mavenLocal()
+    maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
+    maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
+    maven { url 'https://jitpack.io' }
+  }
+}
+
+eclipse.project.name = 'Army2Promax' + '-parent'
+
+// ---------------------------------------------------------------
+// AngelChip (MicroEmulator)
+//   gradlew runAngelChip     -> compile src/game (KHONG obf) + jar + mo AngelChip, auto chay MIDlet
+//   gradlew buildMidletJar   -> ban release: ProGuard obfuscate -> Army2Promax_Release/Army2Promax.jar
+// ---------------------------------------------------------------
+ext.isWindowsHost = System.getProperty('os.name').toLowerCase().contains('windows')
+ext.javaBin = {
+  def home = System.getProperty('java.home')
+  def exe = isWindowsHost ? 'javaw.exe' : 'java'
+  def f = new File(home, "bin/$exe")
+  if (!f.exists()) f = new File(home, "../../bin/$exe").canonicalFile
+  f.exists() ? f.absolutePath : (isWindowsHost ? 'javaw' : 'java')
+}()
+ext.emulatorJar = file("$rootDir/AngelChipEmulator.jar")
+ext.runJar = layout.buildDirectory.file("midlet/Army2Promax_run.jar")
+ext.midletLibs = files(
+    "$rootDir/lib/cldc_1.1.jar",
+    "$rootDir/lib/midp_2.1.jar",
+    "$rootDir/lib/jsr082_1.1.jar",
+    "$rootDir/lib/jsr205_2.0.jar",
+    "$rootDir/lib/jsr280_1.0.jar")
+ext.javaExe = {
+  def home = System.getProperty('java.home')
+  def f = new File(home, isWindowsHost ? 'bin/java.exe' : 'bin/java')
+  if (!f.exists()) f = new File(home, isWindowsHost ? '../../bin/java.exe' : '../../bin/java').canonicalFile
+  f.exists() ? f.absolutePath : 'java'
+}()
+ext.patchedEmulatorJar = layout.buildDirectory.file('angelchip/AngelChipEmulator_autostart.jar')
+
+// 0. Build tool patch: MicroEmulator goc goi initMIDlet(false) nen phai bam Start.
+//    Tool doi thanh initMIDlet(true) -> MIDlet tu chay khi mo emulator.
+tasks.register('compilePatchTool', JavaCompile) {
+  group = 'angelchip'
+  description = 'Compile tools/PatchEmulatorAutostart.java (ASM)'
+  source = fileTree("$rootDir/tools") { include 'PatchEmulatorAutostart.java' }
+  classpath = files("$rootDir/lib/asm-9.6.jar", "$rootDir/lib/asm-tree-9.6.jar")
+  destinationDirectory.set(layout.buildDirectory.dir('angelchip/tools'))
+  sourceCompatibility = '8'
+  targetCompatibility = '8'
+  options.encoding = 'UTF-8'
+}
+
+tasks.register('patchEmulator', Exec) {
+  group = 'angelchip'
+  description = 'Tao build/angelchip/AngelChipEmulator_autostart.jar (tu start MIDlet)'
+  dependsOn 'compilePatchTool'
+  inputs.files(emulatorJar)
+  outputs.file(patchedEmulatorJar)
+  doFirst {
+    if (!emulatorJar.exists()) {
+      throw new GradleException("Thieu ${emulatorJar.name} o thu muc goc project.")
+    }
+  }
+  def toolCp = [
+      layout.buildDirectory.dir('angelchip/tools').get().asFile.absolutePath,
+      file("$rootDir/lib/asm-9.6.jar").absolutePath,
+      file("$rootDir/lib/asm-tree-9.6.jar").absolutePath
+  ].join(File.pathSeparator)
+  commandLine javaExe, '-cp', toolCp, 'PatchEmulatorAutostart',
+      emulatorJar.absolutePath, patchedEmulatorJar.get().asFile.absolutePath
+}
+
+// 1. Bien dich MIDlet (src/game) bang CLDC/MIDP - nhanh, khong obfuscate
+tasks.register('compileMidlet', JavaCompile) {
+  group = 'angelchip'
+  description = 'Compile MIDlet sources (src/game) voi CLDC/MIDP, khong obfuscate'
+  source = fileTree("$rootDir/src/game") { include '**/*.java' }
+  classpath = midletLibs
+  destinationDirectory.set(layout.buildDirectory.dir('midlet/classes'))
+  sourceCompatibility = '8'
+  targetCompatibility = '8'
+  options.encoding = 'UTF-8'
+  options.compilerArgs.addAll(['-source', '8', '-target', '8', '-nowarn'])
+}
+
+// 2. Dong goi jar chay truc tiep (resources + manifest MIDlet)
+tasks.register('midletRunJar', Jar) {
+  group = 'angelchip'
+  description = 'Dong goi build/midlet/Army2Promax_run.jar de chay bang AngelChip'
+  dependsOn 'compileMidlet'
+  archiveFileName = 'Army2Promax_run.jar'
+  destinationDirectory = layout.buildDirectory.dir('midlet')
+  from layout.buildDirectory.dir('midlet/classes')
+  from("$rootDir/resources") { exclude 'META-INF/**' }
+  manifest {
+    attributes(
+        'Manifest-Version': '1.0',
+        'MIDlet-1': 'Army2Promax,/icon.png,game.TerrainMidlet',
+        'MIDlet-Vendor': 'ModByNguyenVanBang',
+        'MIDlet-Version': '2.4.2',
+        'MIDlet-Name': 'Army2Promax',
+        'MicroEdition-Configuration': 'CLDC-1.1',
+        'MicroEdition-Profile': 'MIDP-2.1')
+  }
+}
+
+// 3. Chay: jar vua build + AngelChip da patch, MIDlet tu khoi dong (khong can bam Start)
+tasks.register('runAngelChip', Exec) {
+  group = 'angelchip'
+  description = 'Compile + jar (khong obf) + mo AngelChip tu dong chay MIDlet'
+  dependsOn 'midletRunJar', 'patchEmulator'
+  workingDir rootDir
+  doFirst {
+    if (!patchedEmulatorJar.get().asFile.exists()) {
+      throw new GradleException("Thieu $patchedEmulatorJar - patch emulator that bai.")
+    }
+    if (!runJar.get().asFile.exists()) {
+      throw new GradleException("Thieu $runJar - buoc dong goi jar that bai.")
+    }
+  }
+  if (isWindowsHost) {
+    commandLine javaBin, '-Xms64m', '-Xmx512m', '-Dfile.encoding=UTF-8',
+        '-Dsun.java2d.d3d=false', '-Dsun.java2d.noddraw=true',
+        '-jar', patchedEmulatorJar.get().asFile.absolutePath, runJar.get().asFile.absolutePath
+  } else {
+    commandLine javaBin, '-Xms16m', '-Xmx64m',
+        '-jar', patchedEmulatorJar.get().asFile.absolutePath, runJar.get().asFile.absolutePath
+  }
+}
+
+// 4. Ban release co obfuscate (khong chay)
+tasks.register('buildMidletJar', Exec) {
+  group = 'angelchip'
+  description = 'Build & obfuscate MIDlet jar -> Army2Promax_Release/Army2Promax.jar (release)'
+  workingDir rootDir
+  if (isWindowsHost) {
+    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+        file("$rootDir/build_obf.ps1").absolutePath, '-NoPause'
+  } else {
+    commandLine 'bash', file("$rootDir/build_obf.sh").absolutePath
+  }
+}
+
+tasks.register('angelChip') {
+  group = 'angelchip'
+  description = 'Alias cua runAngelChip'
+  dependsOn 'runAngelChip'
+}
+
+tasks.register('buildPcJar') {
+  group = 'distribution'
+  description = 'Build & obfuscate PC Desktop JAR -> Army2Promax_Release/Army2Promax-PC.jar'
+  dependsOn ':lwjgl3:dist'
+}
+
+tasks.register('buildAllJars') {
+  group = 'distribution'
+  description = 'Build & obfuscate both J2ME (Army2Promax.jar) and PC (Army2Promax-PC.jar)'
+  dependsOn 'buildMidletJar', ':lwjgl3:dist'
+}

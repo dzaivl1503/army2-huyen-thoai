@@ -1,0 +1,94 @@
+name: Build JAR (Army2Promax J2ME & PC Obfuscated)
+
+on:
+  push:
+    branches: [ "**" ]
+    paths:
+      - 'src/**'
+      - 'core/**'
+      - 'lwjgl3/**'
+      - 'assets/**'
+      - 'resources/**'
+      - 'lib/**'
+      - 'tools/**'
+      - 'build_obf.*'
+      - '*.gradle'
+      - 'gradle/**'
+      - 'gradle.properties'
+      - 'gradlew*'
+      - '.github/workflows/build-jar.yml'
+  pull_request:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-jar:
+    name: Build Obfuscated & Encrypted JARs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Grant execute permissions
+        run: chmod +x gradlew build_obf.sh
+
+      - name: Build & Obfuscate J2ME MIDlet JAR (Army2Promax.jar)
+        run: ./build_obf.sh
+
+      - name: Build & Obfuscate PC Desktop JAR (Army2Promax-PC.jar)
+        run: ./gradlew :lwjgl3:dist --stacktrace
+
+      - name: Verify Output JAR Artifacts
+        run: |
+          mkdir -p output_jar
+          cp Army2Promax_Release/Army2Promax.jar output_jar/Army2Promax.jar
+          cp Army2Promax_Release/Army2Promax-PC.jar output_jar/Army2Promax-PC.jar
+          ls -lh output_jar/
+
+      - name: Upload JAR Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Army2Promax-JARs
+          path: |
+            output_jar/Army2Promax.jar
+            output_jar/Army2Promax-PC.jar
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        continue-on-error: true
+        with:
+          tag_name: "jar-v1.0.${{ github.run_number }}"
+          name: "Army 2 JAR Build #${{ github.run_number }} (Obfuscated)"
+          body: "Tự động build & mã hóa (ProGuard + String XOR Encryption + Anti-Decompile) Army 2 J2ME JAR và PC JAR (Run #${{ github.run_number }})"
+          draft: false
+          prerelease: false
+          files: |
+            output_jar/Army2Promax.jar
+            output_jar/Army2Promax-PC.jar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Print Direct Download Links
+        run: |
+          echo "=========================================================="
+          echo " LINK TẢI JAR TRỰC TIẾP:"
+          echo "- Army2Promax.jar (J2ME - Temp.sh):"
+          curl -s -F "file=@output_jar/Army2Promax.jar" https://temp.sh/upload || true
+          echo ""
+          echo "- Army2Promax-PC.jar (PC Desktop - Temp.sh):"
+          curl -s -F "file=@output_jar/Army2Promax-PC.jar" https://temp.sh/upload || true
+          echo ""
+          echo "=========================================================="

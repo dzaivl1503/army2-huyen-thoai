@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run Army 2 PC (LibGDX Debug)",
+      "request": "launch",
+      "mainClass": "screen.lwjgl3.Lwjgl3Launcher",
+      "cwd": "${workspaceFolder}/assets",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Run Army 2 PC (Sinh 6 Tab + Debug)",
+      "request": "launch",
+      "mainClass": "screen.lwjgl3.Lwjgl3Launcher",
+      "cwd": "${workspaceFolder}/assets",
+      "preLaunchTask": "Generate Tabs",
+      "console": "integratedTerminal"
+    }
+  ]
+}
