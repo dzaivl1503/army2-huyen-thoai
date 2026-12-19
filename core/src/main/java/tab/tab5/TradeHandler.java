@@ -63,7 +63,7 @@ public final class TradeHandler {
                 case S2C_INVITE: {
                     final int fromUserId = in.readInt();
                     final String fromName = in.readUTF();
-                    if (BlacksmithScreen.isOpen() || FormulaCraftScreen.isOpen() || EquipConvertScreen.isOpen()) {
+                    if (BlacksmithScreen.isOpen() || FormulaCraftScreen.isOpen() || EquipConvertScreen.isOpen() || PetConvertScreen.isOpen()) {
                         ConnectionWatchdog.game_ConnectionWatchdog_a().sendTradeDecline(fromUserId);
                         return;
                     }

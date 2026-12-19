@@ -2017,6 +2017,7 @@ implements INetworkCallback {
                                 newTemplate.var_java_lang_String_a = i3.var_java_lang_String_a + (i3.var_int_g == 0 ? "" : " " + i3.var_int_g);
                                 newTemplate.var_int_a = by;
                                 newTemplate.var_byte_f = i3.var_byte_f;
+                                newTemplate.var_int_g = n34;
                                 newTemplate.h = by30;
                                 newTemplate.var_boolean_e = itemTemplate || newTemplate.var_byte_e < 0;
                                 newTemplate.var_java_lang_String_c = nArray3;
@@ -2164,6 +2165,7 @@ implements INetworkCallback {
                                     vector3.var_java_lang_String_a = n + (byArray == 0 ? "" : " " + byArray);
                                     vector3.var_int_a = playerAccountInfo;
                                     vector3.var_byte_f = i.var_byte_f;
+                                    vector3.var_int_g = byArray;
                                     vector3.var_byte_g = i.var_byte_g;
                                     vector3.var_byte_c = (byte)n36;
                                     vector3.var_byte_d = isDisguise;

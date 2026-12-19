@@ -116,6 +116,7 @@ jobs:
         continue-on-error: true
         with:
           tag_name: "ios-v1.0.${{ github.run_number }}"
+          target_commitish: ${{ github.sha }}
           name: "Army2Promax iOS Build #${{ github.run_number }}"
           body: "Tự động tạo bản dựng Army 2 iOS IPA (Run #${{ github.run_number }})"
           draft: false

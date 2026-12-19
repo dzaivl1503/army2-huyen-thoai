@@ -174,6 +174,7 @@ public final class TownMapView {
         TradeScreen.resetSession();
         BlacksmithScreen.resetSession();
         EquipConvertScreen.resetSession();
+        PetConvertScreen.resetSession();
         ArenaDuelHandler.resetSession();
         FlipCardScreen.resetSession();
         WorldChatHandler.resetSession();
@@ -2217,6 +2218,8 @@ public final class TownMapView {
             BlacksmithScreen.openRefine(menu);
         } else if ("blacksmith_convert".equals(action)) {
             EquipConvertScreen.openFromBlacksmith(menu);
+        } else if ("blacksmith_convert_pet".equals(action)) {
+            PetConvertScreen.openFromBlacksmith(menu);
         } else if ("blacksmith_craft".equals(action)) {
             FormulaCraftScreen.openFromBlacksmith(menu);
         } else if ("notice".equals(action)) {

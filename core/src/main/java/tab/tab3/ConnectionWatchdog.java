@@ -1773,5 +1773,19 @@ public final class ConnectionWatchdog {
         this.var_game_IServerListener_l11llllI.a(message);
         message.void_a();
     }
+
+    public final void sendPetConvert(int srcUid, int dstUid) {
+        if (this.var_game_IServerListener_l11llllI == null) return;
+        Message message = new Message((byte)PetHandler.CMD_PET);
+        try {
+            message.java_io_DataOutputStream_a().writeShort((short)PetHandler.MAGIC);
+            message.java_io_DataOutputStream_a().writeByte(PetHandler.VERSION);
+            message.java_io_DataOutputStream_a().writeByte(PetHandler.C2S_CONVERT_PET);
+            message.java_io_DataOutputStream_a().writeInt(srcUid);
+            message.java_io_DataOutputStream_a().writeInt(dstUid);
+        } catch (Exception exception) {}
+        this.var_game_IServerListener_l11llllI.a(message);
+        message.void_a();
+    }
 }
 

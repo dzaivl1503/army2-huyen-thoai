@@ -22,12 +22,14 @@ public final class PetHandler {
     public static final int C2S_EVOLVE_PET = 9;
     public static final int C2S_OPEN_PET_BOX = 10;
     public static final int C2S_RELEASE_PET = 11;
+    public static final int C2S_CONVERT_PET = 12;
 
     public static final int S2C_FULL_DATA = 0;
     public static final int S2C_NOTICE = 1;
     public static final int S2C_APPEARANCE_BATCH = 2;
     public static final int S2C_APPEARANCE_ONE = 3;
     public static final int S2C_ASSET_PACK = 4;
+    public static final int S2C_CONVERT_RESULT = 5;
 
     private PetHandler() {
     }
@@ -179,6 +181,7 @@ public final class PetHandler {
                     }
 
                     PetScreen.onDataSynced(openUi);
+                    PetConvertScreen.onPetDataUpdated();
                     return;
                 }
                 case S2C_NOTICE: {
@@ -233,6 +236,16 @@ public final class PetHandler {
                             in.readFully(buf);
                             PetSprite.onPngAssetReceived(kind, id, buf);
                         }
+                    }
+                    return;
+                }
+                case S2C_CONVERT_RESULT: {
+                    boolean ok = in.readByte() != 0;
+                    String text = in.readUTF();
+                    if (PetConvertScreen.isOpen()) {
+                        PetConvertScreen.onConvertResult(ok, text);
+                    } else if (text != null && text.length() > 0) {
+                        GameCanvas.void_a(text);
                     }
                     return;
                 }

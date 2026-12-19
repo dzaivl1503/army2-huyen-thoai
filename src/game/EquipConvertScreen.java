@@ -12,16 +12,17 @@ public final class EquipConvertScreen extends BaseScreen {
 
     private static final int TAB_MAIN = 0;
     private static final int TAB_BAG = 1;
+    private static final int DEFAULT_SLOT_COUNT = 3;
 
     private static final int[] TIER_MAX_LV = new int[]{12, 14, 16};
-    private static final int[] TIER_LUONG_COST = new int[]{100000, 200000, 500000};
+    private static final int[] TIER_LUONG_COST = new int[]{50000, 100000, 200000};
     private static final String[] TIER_NAMES = new String[]{
         "S\u01a1 c\u1ea5p (\u2264+12)",
         "Trung c\u1ea5p (\u2264+14)",
         "Cao c\u1ea5p (\u2264+16)"
     };
     private static final String[] TIER_COST_LABELS = new String[]{
-        "100k L", "200k L", "500k L"
+        "50k L", "100k L", "200k L"
     };
 
     private static final int COL_PANEL_DARK = 1521982;
@@ -222,6 +223,16 @@ public final class EquipConvertScreen extends BaseScreen {
             return -1;
         }
         String raw = it.var_java_lang_String_a != null ? it.var_java_lang_String_a.toLowerCase() : "";
+        if (it.var_int_g > 0) {
+            String vipSuffix = " c\u1ea5p " + it.var_int_g;
+            if (raw.endsWith(vipSuffix)) {
+                raw = raw.substring(0, raw.length() - vipSuffix.length());
+            }
+        }
+        if (raw.indexOf("h\u01b0 kh\u00f4ng") >= 0 || raw.indexOf("hu khong") >= 0
+                || raw.indexOf("h\u1eafc long") >= 0 || raw.indexOf("hac long") >= 0) return 13;
+        if (raw.indexOf("th\u00e1nh v\u1ec7") >= 0 || raw.indexOf("thanh ve") >= 0
+                || raw.indexOf("ho\u00e0ng kim") >= 0 || raw.indexOf("hoang kim") >= 0) return 12;
         if (raw.indexOf("th\u00e1ch \u0111\u1ea5u") >= 0 || raw.indexOf("thach dau") >= 0) return 11;
         if (raw.indexOf("th\u1ee7 l\u0129nh") >= 0 || raw.indexOf("thu linh") >= 0) return 10;
         if (raw.indexOf("tinh anh") >= 0) return 9;
@@ -241,6 +252,15 @@ public final class EquipConvertScreen extends BaseScreen {
         if (lvl >= 10) return 2;
         if (lvl >= 5) return 1;
         return 0;
+    }
+
+    private static boolean isHigherTier(ItemTemplate src, ItemTemplate dst) {
+        int srcRank = getEquipTierRank(src);
+        int dstRank = getEquipTierRank(dst);
+        if (srcRank < 0 || dstRank < 0) {
+            return false;
+        }
+        return dstRank > srcRank || (dstRank == srcRank && dst.var_int_g > src.var_int_g);
     }
 
     private static int getGemCount(ItemTemplate it) {
@@ -266,7 +286,7 @@ public final class EquipConvertScreen extends BaseScreen {
 
     private static boolean hasTransferableProgress(ItemTemplate it) {
         if (it == null) return false;
-        return it.h > 0 || getHoleCount(it) > 0 || hasAnyGems(it) || it.getRefineLevel() >= 0;
+        return it.h > 0 || getHoleCount(it) > DEFAULT_SLOT_COUNT || hasAnyGems(it) || it.getRefineLevel() >= 0;
     }
 
     private void refreshBagItems() {
@@ -279,7 +299,6 @@ public final class EquipConvertScreen extends BaseScreen {
         Vector matching = new Vector();
         Vector others = new Vector();
         int activeChar = (TerrainMidlet.myInfo != null) ? TerrainMidlet.myInfo.var_byte_a : -1;
-        int srcRank = getEquipTierRank(this.srcEquip);
         for (int i = 0; i < all.size(); ++i) {
             ItemTemplate it = (ItemTemplate) all.elementAt(i);
             if (it == null || it.var_boolean_d || it.var_byte_d != 0) {
@@ -293,9 +312,12 @@ public final class EquipConvertScreen extends BaseScreen {
             }
             if (this.focusSlot == 1 && this.srcEquip != null) {
                 if (it.var_int_a == this.srcEquip.var_int_a) continue;
-                int dstRank = getEquipTierRank(it);
-                if (it.var_byte_a == this.srcEquip.var_byte_a && dstRank > srcRank) {
-                    matching.addElement(it);
+                if (it.var_byte_a == this.srcEquip.var_byte_a && isHigherTier(this.srcEquip, it)) {
+                    if (!hasTransferableProgress(it)) {
+                        matching.addElement(it);
+                    } else {
+                        others.addElement(it);
+                    }
                 }
             } else {
                 if (hasTransferableProgress(it)) {
@@ -356,27 +378,25 @@ public final class EquipConvertScreen extends BaseScreen {
         if (this.dstEquip.var_byte_e == 0 && !this.dstEquip.var_boolean_e) {
             return "\u0110\u1ed3 \u0111\u00edch \u0111\u00e3 h\u1ebft h\u1ea1n!";
         }
-        int srcRank = getEquipTierRank(this.srcEquip);
-        int dstRank = getEquipTierRank(this.dstEquip);
-        if (dstRank <= srcRank) {
+        if (!isHigherTier(this.srcEquip, this.dstEquip)) {
             return "Ch\u1ec9 chuy\u1ec3n l\u00ean b\u1eadc cao h\u01a1n, kh\u00f4ng chuy\u1ec3n xu\u1ed1ng!";
         }
         if (hasAnyGems(this.dstEquip)) {
-            return "\u0110\u1ed3 \u0111\u00edch \u0111ang g\u1eafn ng\u1ecdc!";
+            return "\u0110\u1ed3 \u0111\u00edch \u0111ang g\u1eafn ng\u1ecdc, ch\u1ec9 chuy\u1ec3n sang \u0111\u1ed3 tr\u1ed1ng!";
         }
         if (!hasTransferableProgress(this.srcEquip)) {
-            return "\u0110\u1ed3 g\u1ed1c ch\u01b0a c\u00f3 +, l\u1ed7, ng\u1ecdc hay TL!";
+            return "\u0110\u1ed3 g\u1ed1c ch\u01b0a c\u00f3 +, \u0111\u1ee5c th\u00eam l\u1ed7, ng\u1ecdc hay TL!";
         }
         if (hasTransferableProgress(this.dstEquip)) {
-            return "\u0110\u1ed3 \u0111\u00edch ph\u1ea3i l\u00e0 \u0111\u1ed3 +0 ch\u01b0a \u0111\u1ee5c l\u1ed7/TL!";
+            return "\u0110\u1ed3 \u0111\u00edch ph\u1ea3i \u1edf tr\u1ea1ng th\u00e1i g\u1ed1c (+0, ch\u01b0a \u0111\u1ee5c th\u00eam l\u1ed7, ch\u01b0a TL)!";
         }
         int maxLv = TIER_MAX_LV[this.selectedTier];
         if (this.srcEquip.h > maxLv) {
             return TIER_NAMES[this.selectedTier] + " t\u1ed1i \u0111a +" + maxLv + "!";
         }
         long need = TIER_LUONG_COST[this.selectedTier];
-        if (TerrainMidlet.myInfo != null && TerrainMidlet.myInfo.getTotalLuong() < need) {
-            return "Kh\u00f4ng \u0111\u1ee7 " + DataUtils.a(need) + " l\u01b0\u1ee3ng!";
+        if (TerrainMidlet.myInfo != null && TerrainMidlet.myInfo.e < need) {
+            return "Kh\u00f4ng \u0111\u1ee7 " + DataUtils.a(need) + " l\u01b0\u1ee3ng m\u1edf!";
         }
         return null;
     }
@@ -396,8 +416,8 @@ public final class EquipConvertScreen extends BaseScreen {
         sb.append(this.srcEquip.var_java_lang_String_a);
         if (this.srcEquip.h > 0) sb.append(" +").append(this.srcEquip.h);
         sb.append(" -> ").append(this.dstEquip.var_java_lang_String_a).append("\n");
-        sb.append("Ph\u00ed: ").append(DataUtils.a(cost)).append(" l\u01b0\u1ee3ng.\n");
-        sb.append("\u0110\u1ed3 g\u1ed1c s\u1ebd v\u1ec1 +0 (chuy\u1ec3n +, l\u1ed7, ng\u1ecdc & TL).");
+        sb.append("Ph\u00ed: ").append(DataUtils.a(cost)).append(" l\u01b0\u1ee3ng m\u1edf.\n");
+        sb.append("\u0110\u1ed3 g\u1ed1c s\u1ebd v\u1ec1 +0, 3 l\u1ed7 tr\u1ed1ng (chuy\u1ec3n +, l\u1ed7, ng\u1ecdc & TL).");
         GameCanvas.a(sb.toString(), new IActionListener() {
             public void a() {
                 GameCanvas.d();
@@ -697,9 +717,9 @@ public final class EquipConvertScreen extends BaseScreen {
         int ty = this.infoY;
         int mw = this.leftColW;
         long cost = TIER_LUONG_COST[this.selectedTier];
-        boolean enoughLuong = TerrainMidlet.myInfo != null && TerrainMidlet.myInfo.getTotalLuong() >= cost;
+        boolean enoughLuong = TerrainMidlet.myInfo != null && TerrainMidlet.myInfo.e >= cost;
         (enoughLuong ? FontRenderer.c : FontRenderer.d).a(g,
-                trimToWidth("Ph\u00ed: " + DataUtils.a(cost) + " l\u01b0\u1ee3ng", mw, FontRenderer.c),
+                trimToWidth("Ph\u00ed: " + DataUtils.a(cost) + " l\u01b0\u1ee3ng m\u1edf", mw, FontRenderer.c),
                 this.innerX, ty, 0);
         ty += 13;
         FontRenderer.b.a(g,
@@ -761,12 +781,16 @@ public final class EquipConvertScreen extends BaseScreen {
                 ty += 13;
                 if (this.srcEquip != null) {
                     int gems = getGemCount(this.srcEquip);
-                    String afterStr = "Sau chuy\u1ec3n: +" + this.srcEquip.h + ", " + getHoleCount(this.srcEquip) + " l\u1ed7" + (gems > 0 ? ", " + gems + " ng\u1ecdc" : "");
+                    int targetHoles = Math.max(DEFAULT_SLOT_COUNT, Math.max(getHoleCount(this.srcEquip), getHoleCount(this.dstEquip)));
+                    int ref = this.srcEquip.getRefineLevel();
+                    String afterStr = "Sau chuy\u1ec3n: +" + this.srcEquip.h + ", " + targetHoles + " l\u1ed7"
+                            + (gems > 0 ? ", " + gems + " ng\u1ecdc" : "")
+                            + (ref >= 0 ? ", TL " + ref : "");
                     FontRenderer.c.a(g, trimToWidth(afterStr, tw, FontRenderer.c), px, ty, 0);
                     ty += 12;
                 }
             }
-            FontRenderer.d.a(g, trimToWidth("L\u01b0u \u00fd: Th\u00e1o ng\u1ecdc tr\u01b0\u1edbc!", tw, FontRenderer.d), px, ty + 2, 0);
+            FontRenderer.d.a(g, trimToWidth("L\u01b0u \u00fd: \u0110\u1ed3 g\u1ed1c v\u1ec1 +0, 3 l\u1ed7 tr\u1ed1ng!", tw, FontRenderer.d), px, ty + 2, 0);
             ty += 14;
         }
 

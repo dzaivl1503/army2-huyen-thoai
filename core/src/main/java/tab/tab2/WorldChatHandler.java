@@ -95,6 +95,7 @@ public final class WorldChatHandler {
         UnifiedShopScreen.resetSession();
         FormulaCraftScreen.resetSession();
         EquipConvertScreen.resetSession();
+        PetConvertScreen.resetSession();
     }
 
     public static boolean isFetchingVoice(int voiceId) {

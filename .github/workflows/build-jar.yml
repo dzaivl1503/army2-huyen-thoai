@@ -71,6 +71,7 @@ jobs:
         continue-on-error: true
         with:
           tag_name: "jar-v1.0.${{ github.run_number }}"
+          target_commitish: ${{ github.sha }}
           name: "Army 2 JAR Build #${{ github.run_number }} (Obfuscated)"
           body: "Tự động build & mã hóa (ProGuard + String XOR Encryption + Anti-Decompile) Army 2 J2ME JAR và PC JAR (Run #${{ github.run_number }})"
           draft: false
