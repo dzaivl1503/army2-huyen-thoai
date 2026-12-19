@@ -2741,6 +2741,14 @@ implements INetworkCallback {
                                     EquipConvertScreen.onConvertResult(ok, msg);
                                 }
                             }
+                            if (by == 6) {
+                                java.io.DataInputStream dis = ((Message)object).java_io_DataInputStream_a();
+                                byte mode = dis.readByte();
+                                long cost0 = dis.readLong();
+                                long cost1 = dis.readLong();
+                                long cost2 = dis.readLong();
+                                EquipConvertScreen.onConvertConfig(mode, cost0, cost1, cost2);
+                            }
                             break block342;
                         }
                         case 44: {

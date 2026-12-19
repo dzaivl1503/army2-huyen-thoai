@@ -30,6 +30,7 @@ public final class PetHandler {
     public static final int S2C_APPEARANCE_ONE = 3;
     public static final int S2C_ASSET_PACK = 4;
     public static final int S2C_CONVERT_RESULT = 5;
+    public static final int S2C_CONVERT_CONFIG = 6;
 
     private PetHandler() {
     }
@@ -247,6 +248,12 @@ public final class PetHandler {
                     } else if (text != null && text.length() > 0) {
                         GameCanvas.void_a(text);
                     }
+                    return;
+                }
+                case S2C_CONVERT_CONFIG: {
+                    byte mode = in.readByte();
+                    long cost = in.readLong();
+                    PetConvertScreen.onConvertConfig(mode, cost);
                     return;
                 }
             }

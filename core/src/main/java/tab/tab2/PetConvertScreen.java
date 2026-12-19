@@ -13,7 +13,14 @@ public final class PetConvertScreen extends BaseScreen {
 
     private static final int TAB_MAIN = 0;
     private static final int TAB_BAG = 1;
-    private static final long CONVERT_LUONG_COST = 500000L;
+    private static final byte CURRENCY_MODE_UNKNOWN = -1;
+    private static final byte CURRENCY_MODE_UNLOCKED = 0;
+    private static final byte CURRENCY_MODE_PRIORITY_LOCKED = 1;
+    private static final byte CURRENCY_MODE_LOCKED = 2;
+    private static final long DEFAULT_CONVERT_LUONG_COST = 500000L;
+
+    private static byte serverCurrencyMode = CURRENCY_MODE_UNKNOWN;
+    private static long serverConvertLuongCost = DEFAULT_CONVERT_LUONG_COST;
 
     private static final int COL_PANEL_DARK = 1521982;
     private static final int COL_PANEL_MID = 2378093;
@@ -87,6 +94,8 @@ public final class PetConvertScreen extends BaseScreen {
     }
 
     public static void resetSession() {
+        serverCurrencyMode = CURRENCY_MODE_UNKNOWN;
+        serverConvertLuongCost = DEFAULT_CONVERT_LUONG_COST;
         if (instance != null) {
             instance.pet1Uid = -1;
             instance.pet2Uid = -1;
@@ -98,6 +107,40 @@ public final class PetConvertScreen extends BaseScreen {
             instance.pendingResultMsg = null;
             instance.prevScreen = null;
         }
+    }
+
+    public static void onConvertConfig(byte mode, long cost) {
+        if (mode >= CURRENCY_MODE_UNLOCKED && mode <= CURRENCY_MODE_LOCKED) {
+            serverCurrencyMode = mode;
+        } else {
+            serverCurrencyMode = CURRENCY_MODE_UNKNOWN;
+        }
+        if (cost >= 0L) {
+            serverConvertLuongCost = cost;
+        }
+    }
+
+    private static String getCurrencyLabel() {
+        if (serverCurrencyMode == CURRENCY_MODE_UNLOCKED) {
+            return "l\u01b0\u1ee3ng m\u1edf";
+        }
+        if (serverCurrencyMode == CURRENCY_MODE_LOCKED) {
+            return "l\u01b0\u1ee3ng kh\u00f3a";
+        }
+        return "l\u01b0\u1ee3ng";
+    }
+
+    private static long getVisualLuongBalance() {
+        if (TerrainMidlet.myInfo == null) {
+            return 0L;
+        }
+        if (serverCurrencyMode == CURRENCY_MODE_UNLOCKED) {
+            return TerrainMidlet.myInfo.e;
+        }
+        if (serverCurrencyMode == CURRENCY_MODE_LOCKED) {
+            return TerrainMidlet.myInfo.luongKhoa;
+        }
+        return TerrainMidlet.myInfo.getTotalLuong();
     }
 
     public static void openFromBlacksmith(BaseScreen parent) {
@@ -258,9 +301,7 @@ public final class PetConvertScreen extends BaseScreen {
         if (this.pet1.uid == this.pet2.uid) {
             return "Hai Pet ph\u1ea3i kh\u00e1c nhau!";
         }
-        if (TerrainMidlet.myInfo != null && TerrainMidlet.myInfo.e < CONVERT_LUONG_COST) {
-            return "Kh\u00f4ng \u0111\u1ee7 " + DataUtils.a(CONVERT_LUONG_COST) + " l\u01b0\u1ee3ng m\u1edf!";
-        }
+        // Khong chan tien phia client: server toan quyen quyet dinh loai luong (mo/khoa) va so du.
         return null;
     }
 
@@ -273,13 +314,14 @@ public final class PetConvertScreen extends BaseScreen {
             GameCanvas.void_a(err);
             return;
         }
+        long cost = serverConvertLuongCost;
         StringBuffer sb = new StringBuffer();
         sb.append("X\u00e1c nh\u1eadn Ho\u00e1n chuy\u1ec3n Pet:\n");
         sb.append(getPetDisplayName(this.pet1)).append(" (Lv.").append(this.pet1.level)
                 .append(" ").append(this.pet1.evoStage).append("*)\n<-> ");
         sb.append(getPetDisplayName(this.pet2)).append(" (Lv.").append(this.pet2.level)
                 .append(" ").append(this.pet2.evoStage).append("*)\n");
-        sb.append("Ph\u00ed: ").append(DataUtils.a(CONVERT_LUONG_COST)).append(" l\u01b0\u1ee3ng m\u1edf.\n");
+        sb.append("Ph\u00ed: ").append(DataUtils.a(cost)).append(" ").append(getCurrencyLabel()).append(".\n");
         sb.append("Swap full Lv, sao, 5 ch\u1ec9 s\u1ed1 & n\u1ed9i t\u1ea1i (gi\u1eef nguy\u00ean h\u00ecnh th\u00e1i).");
         GameCanvas.a(sb.toString(), new IActionListener() {
             public void a() {
@@ -585,17 +627,19 @@ public final class PetConvertScreen extends BaseScreen {
             FontRenderer.e.a(g, "Pet 2", this.slot2X + this.slotSize / 2, this.slotY + (this.slotSize - 10) / 2, 2);
         }
 
-        // 3. Thong tin chi phi & canh bao duoi 2 o
+        // 3. Thong tin chi phi & canh bao duoi 2 o (chi hien thi hinh thuc, server quyet dinh)
         int ty = this.infoY;
         int mw = this.leftColW;
-        long myUnlocked = TerrainMidlet.myInfo != null ? TerrainMidlet.myInfo.e : 0L;
-        boolean enoughLuong = myUnlocked >= CONVERT_LUONG_COST;
+        long cost = serverConvertLuongCost;
+        long myBal = getVisualLuongBalance();
+        boolean enoughLuong = cost <= 0L || myBal >= cost;
+        String label = getCurrencyLabel();
         (enoughLuong ? FontRenderer.c : FontRenderer.d).a(g,
-                trimToWidth("Ph\u00ed: " + DataUtils.a(CONVERT_LUONG_COST) + " l\u01b0\u1ee3ng m\u1edf", mw, FontRenderer.c),
+                trimToWidth("Ph\u00ed: " + DataUtils.a(cost) + " " + label, mw, FontRenderer.c),
                 this.innerX, ty, 0);
         ty += 13;
         FontRenderer.b.a(g,
-                trimToWidth("C\u00f3: " + DataUtils.a(myUnlocked) + " l\u01b0\u1ee3ng m\u1edf", mw, FontRenderer.b),
+                trimToWidth("C\u00f3: " + DataUtils.a(myBal) + " " + label, mw, FontRenderer.b),
                 this.innerX, ty, 0);
         ty += 13;
 

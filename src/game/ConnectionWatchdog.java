@@ -931,6 +931,16 @@ public final class ConnectionWatchdog {
         message.void_a();
     }
 
+    public final void sendConvertEquipConfigRequest() {
+        Message message = new Message(13);
+        try {
+            message.java_io_DataOutputStream_a().writeByte(6);
+        }
+        catch (Exception exception) {}
+        this.var_game_IServerListener_l11llllI.a(message);
+        message.void_a();
+    }
+
     public final void a(int n, int[] nArray, int[] nArray2, int n2) {
         Message message = new Message(44);
         try {

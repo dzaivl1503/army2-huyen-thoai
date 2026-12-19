@@ -14,8 +14,14 @@ public final class EquipConvertScreen extends BaseScreen {
     private static final int TAB_BAG = 1;
     private static final int DEFAULT_SLOT_COUNT = 3;
 
+    private static final byte CURRENCY_MODE_UNKNOWN = -1;
+    private static final byte CURRENCY_MODE_UNLOCKED = 0;
+    private static final byte CURRENCY_MODE_PRIORITY_LOCKED = 1;
+    private static final byte CURRENCY_MODE_LOCKED = 2;
+
     private static final int[] TIER_MAX_LV = new int[]{12, 14, 16};
-    private static final int[] TIER_LUONG_COST = new int[]{50000, 100000, 200000};
+    private static final long[] TIER_LUONG_COST = new long[]{50000L, 100000L, 200000L};
+    private static byte serverCurrencyMode = CURRENCY_MODE_UNKNOWN;
     private static final String[] TIER_NAMES = new String[]{
         "S\u01a1 c\u1ea5p (\u2264+12)",
         "Trung c\u1ea5p (\u2264+14)",
@@ -100,6 +106,10 @@ public final class EquipConvertScreen extends BaseScreen {
     }
 
     public static void resetSession() {
+        serverCurrencyMode = CURRENCY_MODE_UNKNOWN;
+        TIER_LUONG_COST[0] = 50000L;
+        TIER_LUONG_COST[1] = 100000L;
+        TIER_LUONG_COST[2] = 200000L;
         if (instance != null) {
             instance.srcKey = -1;
             instance.dstKey = -1;
@@ -111,6 +121,40 @@ public final class EquipConvertScreen extends BaseScreen {
             instance.pendingResultMsg = null;
             instance.prevScreen = null;
         }
+    }
+
+    public static void onConvertConfig(byte mode, long cost0, long cost1, long cost2) {
+        if (mode >= CURRENCY_MODE_UNLOCKED && mode <= CURRENCY_MODE_LOCKED) {
+            serverCurrencyMode = mode;
+        } else {
+            serverCurrencyMode = CURRENCY_MODE_UNKNOWN;
+        }
+        if (cost0 >= 0L) TIER_LUONG_COST[0] = cost0;
+        if (cost1 >= 0L) TIER_LUONG_COST[1] = cost1;
+        if (cost2 >= 0L) TIER_LUONG_COST[2] = cost2;
+    }
+
+    private static String getCurrencyLabel() {
+        if (serverCurrencyMode == CURRENCY_MODE_UNLOCKED) {
+            return "l\u01b0\u1ee3ng m\u1edf";
+        }
+        if (serverCurrencyMode == CURRENCY_MODE_LOCKED) {
+            return "l\u01b0\u1ee3ng kh\u00f3a";
+        }
+        return "l\u01b0\u1ee3ng";
+    }
+
+    private static boolean hasEnoughVisualLuong(long cost) {
+        if (cost <= 0L || TerrainMidlet.myInfo == null) {
+            return true;
+        }
+        if (serverCurrencyMode == CURRENCY_MODE_UNLOCKED) {
+            return TerrainMidlet.myInfo.e >= cost;
+        }
+        if (serverCurrencyMode == CURRENCY_MODE_LOCKED) {
+            return TerrainMidlet.myInfo.luongKhoa >= cost;
+        }
+        return TerrainMidlet.myInfo.getTotalLuong() >= cost;
     }
 
     public static void openFromBlacksmith(BaseScreen parent) {
@@ -144,6 +188,7 @@ public final class EquipConvertScreen extends BaseScreen {
         ConnectionWatchdog cw = ConnectionWatchdog.game_ConnectionWatchdog_a();
         if (cw != null) {
             cw.sendTradeBlacksmithBusy(true);
+            cw.sendConvertEquipConfigRequest();
         }
         scr.b_();
     }
@@ -394,10 +439,7 @@ public final class EquipConvertScreen extends BaseScreen {
         if (this.srcEquip.h > maxLv) {
             return TIER_NAMES[this.selectedTier] + " t\u1ed1i \u0111a +" + maxLv + "!";
         }
-        long need = TIER_LUONG_COST[this.selectedTier];
-        if (TerrainMidlet.myInfo != null && TerrainMidlet.myInfo.e < need) {
-            return "Kh\u00f4ng \u0111\u1ee7 " + DataUtils.a(need) + " l\u01b0\u1ee3ng m\u1edf!";
-        }
+        // Khong chan tien phia client: server toan quyen quyet dinh loai luong (mo/khoa) va so du.
         return null;
     }
 
@@ -416,7 +458,7 @@ public final class EquipConvertScreen extends BaseScreen {
         sb.append(this.srcEquip.var_java_lang_String_a);
         if (this.srcEquip.h > 0) sb.append(" +").append(this.srcEquip.h);
         sb.append(" -> ").append(this.dstEquip.var_java_lang_String_a).append("\n");
-        sb.append("Ph\u00ed: ").append(DataUtils.a(cost)).append(" l\u01b0\u1ee3ng m\u1edf.\n");
+        sb.append("Ph\u00ed: ").append(DataUtils.a(cost)).append(" ").append(getCurrencyLabel()).append(".\n");
         sb.append("\u0110\u1ed3 g\u1ed1c s\u1ebd v\u1ec1 +0, 3 l\u1ed7 tr\u1ed1ng (chuy\u1ec3n +, l\u1ed7, ng\u1ecdc & TL).");
         GameCanvas.a(sb.toString(), new IActionListener() {
             public void a() {
@@ -713,13 +755,13 @@ public final class EquipConvertScreen extends BaseScreen {
             FontRenderer.e.a(g, "\u0110\u00edch", this.dstSlotX + this.slotSize / 2, this.slotY + (this.slotSize - 10) / 2, 2);
         }
 
-        // 3. Thong tin chi phi & canh bao duoi 2 o
+        // 3. Thong tin chi phi & canh bao duoi 2 o (chi hien thi hinh thuc, server quyet dinh)
         int ty = this.infoY;
         int mw = this.leftColW;
         long cost = TIER_LUONG_COST[this.selectedTier];
-        boolean enoughLuong = TerrainMidlet.myInfo != null && TerrainMidlet.myInfo.e >= cost;
+        boolean enoughLuong = hasEnoughVisualLuong(cost);
         (enoughLuong ? FontRenderer.c : FontRenderer.d).a(g,
-                trimToWidth("Ph\u00ed: " + DataUtils.a(cost) + " l\u01b0\u1ee3ng m\u1edf", mw, FontRenderer.c),
+                trimToWidth("Ph\u00ed: " + DataUtils.a(cost) + " " + getCurrencyLabel(), mw, FontRenderer.c),
                 this.innerX, ty, 0);
         ty += 13;
         FontRenderer.b.a(g,
