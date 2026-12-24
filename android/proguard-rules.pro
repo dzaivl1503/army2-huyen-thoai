@@ -48,6 +48,32 @@
     public void b_();
 }
 
+# Keep J2ME MIDlet / Canvas / CommandListener overrides used inside core tabs
+-keepclassmembers class * extends javax.microedition.midlet.MIDlet {
+    public <init>();
+    public void startApp();
+    public void pauseApp();
+    public void destroyApp(boolean);
+}
+
+-keepclassmembers class * extends javax.microedition.lcdui.Canvas {
+    public void paint(javax.microedition.lcdui.Graphics);
+    public void keyPressed(int);
+    public void keyReleased(int);
+    public void pointerPressed(int, int);
+    public void pointerReleased(int, int);
+    public void pointerDragged(int, int);
+}
+
+-keepclassmembers class * implements javax.microedition.lcdui.CommandListener {
+    public void commandAction(javax.microedition.lcdui.Command, javax.microedition.lcdui.Displayable);
+}
+
 -dontwarn com.badlogic.gdx.**
 -dontwarn javax.microedition.**
 -dontwarn org.lwjgl.**
+-dontwarn java.awt.**
+-dontwarn javax.swing.**
+-dontwarn javax.sound.**
+-dontwarn java.lang.management.**
+-dontwarn sun.**

@@ -48,14 +48,14 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Android APK
+      - name: Build Android APK (Release R8 Obfuscated)
         run: |
-          ./gradlew :android:assembleDebug --stacktrace
+          ./gradlew :android:assembleRelease --stacktrace
 
       - name: Package APK
         run: |
           mkdir -p output_apk
-          find android/build/outputs/apk/debug -name "*.apk" -exec cp {} output_apk/Army2Promax.apk \;
+          find android/build/outputs/apk/release -name "*.apk" -exec cp {} output_apk/Army2Promax.apk \;
           
           if [ ! -f "output_apk/Army2Promax.apk" ]; then
             find android/build/outputs/apk -name "*.apk" -exec cp {} output_apk/Army2Promax.apk \; || true
