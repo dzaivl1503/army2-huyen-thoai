@@ -74,11 +74,16 @@ public final class ServerManager
     public final void void_a() {
         if (!var_boolean_I1IIIIl11) {
             var_boolean_I1IIIIl11 = true;
-            GameCanvas.void_a(StringUtils.br());
+            ArmyConnectionState st = MessageHandler.game_MessageHandler_a().connState;
+            String errMsg = (st != null && st.getLastErrorCode() != ArmyConnectionState.ERR_NONE)
+                    ? st.getUserErrorMessage()
+                    : StringUtils.br();
+            GameCanvas.void_a(errMsg);
         }
     }
 
     public final void b() {
+        var_boolean_I1IIIIl11 = false;
         GameCanvas.b(StringUtils.ds());
     }
 
@@ -126,9 +131,6 @@ public final class ServerManager
             if (playerAccountInfo.var_int_a != n)
                 continue;
             playerAccountInfo.var_boolean_b = bl;
-        }
-        if (boardScreen instanceof ZoneScreen) {
-            ((ZoneScreen) boardScreen).updateCommands();
         }
     }
 

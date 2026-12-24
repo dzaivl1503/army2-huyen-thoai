@@ -257,6 +257,11 @@ public final class DataUtils {
         if (string == null) return null;
         InputStream remote = RemoteImageManager.openStream(string);
         if (remote != null) return remote;
+        ArmyArchiveLoader arc = ArmyArchiveLoader.getDefault();
+        if (arc != null && arc.isValid()) {
+            InputStream packed = arc.openResourceStream(string);
+            if (packed != null) return packed;
+        }
         if (!string.startsWith("/")) {
             InputStream is = DataUtils.class.getResourceAsStream("/" + string);
             if (is != null) return is;

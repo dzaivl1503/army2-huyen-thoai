@@ -78,6 +78,8 @@ extends BaseScreen {
         // Vong Xoay May Man: chen ngay sau muc "Quay so" (chi khi menu co muc do).
         LuckyWheelScreen.injectMenuItems();
         TaiXiuScreen.injectMenuItems();
+        CardGameHubScreen.injectMenuItems();
+        ServerUiScreen.injectMenuItems();
     }
 
     public MenuScreen() {
@@ -214,6 +216,11 @@ extends BaseScreen {
     public final void actionTaiXiu() {
         this.var_boolean_b = true;
         TaiXiuScreen.open(var_game_MenuScreen_a);
+    }
+
+    public final void actionPhom() {
+        this.var_boolean_b = true;
+        CardGameHubScreen.open(var_game_MenuScreen_a);
     }
 
     public final void actionShopFightItems() {
@@ -410,6 +417,12 @@ extends BaseScreen {
                         } else if (TaiXiuScreen.isMenuIndex(var_java_lang_String_arr_a, this.var_int_I11Il1ll)) {
                             this.var_boolean_b = true;
                             TaiXiuScreen.open(var_game_MenuScreen_a);
+                        } else if (CardGameHubScreen.isMenuIndex(var_java_lang_String_arr_a, this.var_int_I11Il1ll)) {
+                            this.var_boolean_b = true;
+                            CardGameHubScreen.open(var_game_MenuScreen_a);
+                        } else if (ServerUiScreen.isMenuIndex(var_java_lang_String_arr_a, this.var_int_I11Il1ll)) {
+                            this.var_boolean_b = true;
+                            ServerUiScreen.requestOpen(var_game_MenuScreen_a, "hub");
                         } else if (this.var_int_I11Il1ll == 0) {
                             this.var_boolean_b = false;
                             this.I1lllIIlll1(1, this.var_int_I11Il1ll);
@@ -494,6 +507,18 @@ extends BaseScreen {
                                 case 8: {
                                     if (TaiXiuScreen.isMenuIndex(var_java_lang_String_arr_arr_a[0], this.var_int_I11Il1ll)) {
                                         TaiXiuScreen.open(var_game_MenuScreen_a);
+                                    }
+                                    break;
+                                }
+                                case 9: {
+                                    if (CardGameHubScreen.isMenuIndex(var_java_lang_String_arr_arr_a[0], this.var_int_I11Il1ll)) {
+                                        CardGameHubScreen.open(var_game_MenuScreen_a);
+                                    }
+                                    break;
+                                }
+                                case 10: {
+                                    if (ServerUiScreen.isMenuIndex(var_java_lang_String_arr_arr_a[0], this.var_int_I11Il1ll)) {
+                                        ServerUiScreen.requestOpen(var_game_MenuScreen_a, "hub");
                                     }
                                     break;
                                 }

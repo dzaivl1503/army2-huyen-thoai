@@ -513,10 +513,11 @@ public final class EquipScreen
                 playerAccountInfo.var_game_EquipSlotSet_a.var_game_ItemTemplate_arr_a[n2].void_a();
                 itemTemplate = playerAccountInfo.var_game_EquipSlotSet_a.var_game_ItemTemplate_arr_a[n2];
                 for (s = 0; s < 5; ++s) {
-                    short[] sArray;
-                    short[] sArray2 = sArray = playerAccountInfo.var_short_arr_b;
-                    short s2 = s;
-                    sArray2[s2] = (short) (sArray2[s2] + itemTemplate.var_short_arr_c[s]);
+                    int[] sArray = playerAccountInfo.var_short_arr_b;
+                    long sum = (long) sArray[s] + (long) itemTemplate.var_short_arr_c[s];
+                    if (sum > 2147483647L) sum = 2147483647L;
+                    if (sum < -2147483648L) sum = -2147483648L;
+                    sArray[s] = (int) sum;
                 }
             }
         }
@@ -585,21 +586,26 @@ public final class EquipScreen
                 nArray2[n6] = nArray2[n6] + itemTemplate2.var_int_arr_b[n2];
             }
         }
-        this.I1IlII1lIII[0] = 1000 + playerAccountInfo.var_short_arr_a[0] * 10 + nArray[0] * 10;
-        this.I1IlII1lIII[0] = this.I1IlII1lIII[0] + (1000 + playerAccountInfo.var_short_arr_a[0]) * nArray2[0] / 100;
+        long hpCalc = 1000L + (long) playerAccountInfo.var_short_arr_a[0] * 10L + (long) nArray[0] * 10L;
+        hpCalc += (1000L + (long) playerAccountInfo.var_short_arr_a[0]) * (long) nArray2[0] / 100L;
+        this.I1IlII1lIII[0] = (int) Math.min(2147483647L, Math.max(0L, hpCalc));
         GameHelper22 charData = EquipSlotSet.a((byte) playerAccountInfo.var_byte_a);
         n2 = charData != null ? charData.var_short_a : 0;
-        int n7 = nArray[1] + playerAccountInfo.var_short_arr_a[1];
-        n = nArray[2] + playerAccountInfo.var_short_arr_a[2];
-        int n8 = nArray[3] + playerAccountInfo.var_short_arr_a[3];
-        int n9 = nArray[4] + playerAccountInfo.var_short_arr_a[4];
-        this.I1IlII1lIII[1] = n2 * (n7 / 3 + 100 + nArray2[1]) / 100;
-        this.I1IlII1lIII[2] = n * 10;
-        this.I1IlII1lIII[2] = this.I1IlII1lIII[2] + this.I1IlII1lIII[2] * nArray2[2] / 100;
-        this.I1IlII1lIII[3] = n8 * 10;
-        this.I1IlII1lIII[3] = this.I1IlII1lIII[3] + this.I1IlII1lIII[3] * nArray2[3] / 100;
-        this.I1IlII1lIII[4] = n9 * 10;
-        this.I1IlII1lIII[4] = this.I1IlII1lIII[4] + this.I1IlII1lIII[4] * nArray2[4] / 100;
+        long n7 = (long) nArray[1] + (long) playerAccountInfo.var_short_arr_a[1];
+        long nDef = (long) nArray[2] + (long) playerAccountInfo.var_short_arr_a[2];
+        long n8 = (long) nArray[3] + (long) playerAccountInfo.var_short_arr_a[3];
+        long n9 = (long) nArray[4] + (long) playerAccountInfo.var_short_arr_a[4];
+        long damCalc = (long) n2 * (n7 / 3L + 100L + (long) nArray2[1]) / 100L;
+        long defBase = nDef * 10L;
+        long defCalc = defBase + defBase * (long) nArray2[2] / 100L;
+        long luckBase = n8 * 10L;
+        long luckCalc = luckBase + luckBase * (long) nArray2[3] / 100L;
+        long teamBase = n9 * 10L;
+        long teamCalc = teamBase + teamBase * (long) nArray2[4] / 100L;
+        this.I1IlII1lIII[1] = (int) Math.min(2147483647L, Math.max(0L, damCalc));
+        this.I1IlII1lIII[2] = (int) Math.min(2147483647L, Math.max(0L, defCalc));
+        this.I1IlII1lIII[3] = (int) Math.min(2147483647L, Math.max(0L, luckCalc));
+        this.I1IlII1lIII[4] = (int) Math.min(2147483647L, Math.max(0L, teamCalc));
     }
 
     private void lI1Il1Il1(Graphics graphics) {

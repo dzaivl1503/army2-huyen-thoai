@@ -23,7 +23,7 @@ public final class RemoteImageManager {
     public static final String MANIFEST_ID = "__manifest__";
 
     private static final int MAX_BYTES = 512 * 1024;
-    private static final int CACHE_MAGIC = 0x41524931; // "ARI1"
+    private static final int CACHE_MAGIC = 0x41524932; // "ARI2"
     private static final long LOAD_TIMEOUT_MS = 12000L;
     private static final long RETRY_FAIL_MS = 15000L;
     private static final long RETRY_OFFLINE_MS = 2000L;
@@ -33,9 +33,9 @@ public final class RemoteImageManager {
     private static final int PIPELINE_WINDOW = 10;
 
     // Shared stream cipher constants (must match Server ProtectedImageManager)
-    private static final int MASTER_K0 = 0x6A3F9B2D;
-    private static final int MASTER_K1 = 0xC5E14783;
-    private static final int MASTER_K2 = 0x9E3779B9;
+    private static final int MASTER_K0 = 0xB6287C84;
+    private static final int MASTER_K1 = 0xD269A531;
+    private static final int MASTER_K2 = 0x9ADAE26A;
 
     private static final Object LOCK = new Object();
     private static final Hashtable ENTRIES = new Hashtable();

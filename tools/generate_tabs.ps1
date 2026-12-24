@@ -36,6 +36,10 @@ foreach ($n in 1..$Count) {
         $text = [regex]::Replace($text, '(?m)^package\s+(game|screen);', "package $pkg;")
         # 2. Bo cac import cung package (khong con can vi da nam trong tab.tabN)
         $text = [regex]::Replace($text, '(?m)^import\s+game\.[A-Za-z0-9_.*]+;\r?\n', '')
+        # 2b. Danh dau kenh LibGDX (ben vung sau ProGuard -repackageclasses)
+        if ($file.Name -eq 'ArmySecurityConfig.java') {
+            $text = $text.Replace('private static final boolean IS_LIBGDX_TAB = false;', 'private static final boolean IS_LIBGDX_TAB = true;')
+        }
         # 3. Tach du lieu tai khoan theo tab (nick rieng moi tab).
         #    Tab 1 giu nguyen ten cu de khong mat tai khoan da luu truoc do.
         if ($n -gt 1) {

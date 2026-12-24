@@ -1,11 +1,10 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package game;
 
-import game.Message;
-import game.MessageHandler;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.EOFException;
 import java.io.IOException;
+import java.io.InputStream;
 
 final class GameHelper15
 implements Runnable {
@@ -15,76 +14,88 @@ implements Runnable {
         this.I1Il11IIl = messageHandler;
     }
 
-    /*
-     * WARNING - void declaration
-     */
+    private static void readFullyStrict(InputStream in, byte[] dst, int len) throws IOException {
+        int got = 0;
+        while (got < len) {
+            int n = in.read(dst, got, len - got);
+            if (n == -1) throw new EOFException("Socket EOF");
+            got += n;
+        }
+    }
+
+    private Message readOneMessageFromStream(InputStream in) throws IOException {
+        int rawCmd = in.read();
+        if (rawCmd == -1) throw new EOFException("Socket EOF");
+        byte cmd = (byte) rawCmd;
+        if (this.I1Il11IIl.c) {
+            cmd = MessageHandler.a(this.I1Il11IIl, cmd);
+        }
+
+        byte[] payload;
+        if (cmd == 90) {
+            byte[] lb = new byte[4];
+            readFullyStrict(in, lb, 4);
+            int len = ArmyCryptoMath.readIntBE(lb, 0);
+            if (len < 0 || len > ArmySecurityConfig.MAX_PACKET_SIZE) {
+                throw new IOException("Invalid raw len: " + len);
+            }
+            payload = new byte[len];
+            if (len > 0) readFullyStrict(in, payload, len);
+            this.I1Il11IIl.var_int_a += len + 5;
+        } else {
+            byte[] lb = new byte[4];
+            readFullyStrict(in, lb, 4);
+            int len;
+            if (this.I1Il11IIl.c) {
+                int b1 = MessageHandler.a(this.I1Il11IIl, lb[0]) & 0xFF;
+                int b2 = MessageHandler.a(this.I1Il11IIl, lb[1]) & 0xFF;
+                int b3 = MessageHandler.a(this.I1Il11IIl, lb[2]) & 0xFF;
+                int b4 = MessageHandler.a(this.I1Il11IIl, lb[3]) & 0xFF;
+                len = (b1 << 24) | (b2 << 16) | (b3 << 8) | b4;
+            } else {
+                len = ArmyCryptoMath.readIntBE(lb, 0);
+            }
+            if (len < 0 || len > ArmySecurityConfig.MAX_PACKET_SIZE) {
+                throw new IOException("Invalid packet len: " + len);
+            }
+            payload = new byte[len];
+            if (len > 0) {
+                readFullyStrict(in, payload, len);
+                if (this.I1Il11IIl.c) {
+                    for (int i = 0; i < payload.length; ++i) {
+                        payload[i] = MessageHandler.a(this.I1Il11IIl, payload[i]);
+                    }
+                }
+            }
+            this.I1Il11IIl.var_int_a += len + 5;
+        }
+        return new Message(cmd, payload);
+    }
+
     public final void run() {
         try {
             while (this.I1Il11IIl.var_boolean_a) {
-                int by;
-                int by2;
-                byte[] byArray;
-                GameHelper15 gameHelper15 = this;
-                byte by3 = this.I1Il11IIl.var_java_io_DataInputStream_a.readByte();
-                if (this.I1Il11IIl.c) {
-                    by3 = MessageHandler.a(this.I1Il11IIl, by3);
-                }
-                if (by3 == 90) {
-                    int by4 = this.I1Il11IIl.var_java_io_DataInputStream_a.readInt();
-                    byArray = new byte[by4];
-                    by2 = 0;
-                    by = 0;
-                    while (by2 != -1 && by < by4) {
-                        by2 = gameHelper15.I1Il11IIl.var_java_io_DataInputStream_a.read(byArray, by, by4 - by);
-                        if (by2 <= 0) continue;
-                        by += by2;
+                if (this.I1Il11IIl.useWebSocket) {
+                    byte[] wsPayload = ArmyWebSocketTransport.readMessage(
+                            this.I1Il11IIl.var_java_io_DataInputStream_a,
+                            MessageHandler.getOut(this.I1Il11IIl),
+                            true);
+                    ByteArrayInputStream bais = new ByteArrayInputStream(wsPayload);
+                    while (bais.available() > 0 && this.I1Il11IIl.var_boolean_a) {
+                        Message m = readOneMessageFromStream(bais);
+                        dispatchIncoming(m);
                     }
-                    MessageHandler messageHandler = gameHelper15.I1Il11IIl;
-                    messageHandler.var_int_a += by + 5;
                 } else {
-                                        int var3_9;
-                    if (this.I1Il11IIl.c) {
-                        byte b1 = this.I1Il11IIl.var_java_io_DataInputStream_a.readByte();
-                        byte b2 = this.I1Il11IIl.var_java_io_DataInputStream_a.readByte();
-                        byte b3 = this.I1Il11IIl.var_java_io_DataInputStream_a.readByte();
-                        byte b4 = this.I1Il11IIl.var_java_io_DataInputStream_a.readByte();
-                        var3_9 = (MessageHandler.a(this.I1Il11IIl, b1) & 0xFF) << 24 | (MessageHandler.a(this.I1Il11IIl, b2) & 0xFF) << 16 | (MessageHandler.a(this.I1Il11IIl, b3) & 0xFF) << 8 | MessageHandler.a(this.I1Il11IIl, b4) & 0xFF;
-                    } else {
-                        var3_9 = this.I1Il11IIl.var_java_io_DataInputStream_a.readInt();
-                    }
-                    byArray = new byte[var3_9];
-                    by2 = 0;
-                    by = 0;
-                    while (by2 != -1 && by < var3_9) {
-                        by2 = gameHelper15.I1Il11IIl.var_java_io_DataInputStream_a.read(byArray, by, var3_9 - by);
-                        if (by2 <= 0) continue;
-                        by += by2;
-                    }
-                    MessageHandler messageHandler = gameHelper15.I1Il11IIl;
-                    messageHandler.var_int_a += by + 5;
-                    if (gameHelper15.I1Il11IIl.c) {
-                        int var3_12 = 0;
-                        boolean bl = false;
-                        while (var3_12 < byArray.length) {
-                            byArray[var3_12] = MessageHandler.a(gameHelper15.I1Il11IIl, byArray[var3_12]);
-                            ++var3_12;
-                        }
-                    }
+                    Message m = readOneMessageFromStream(this.I1Il11IIl.var_java_io_DataInputStream_a);
+                    dispatchIncoming(m);
                 }
-                Message message = new Message(by3, byArray);
-                try {
-                    new StringBuffer("Receive Message command=").append(message.a);
-                    if (message.a == -27) {
-                        this.l1Il11l11l(message);
-                        continue;
-                    }
-                    this.I1Il11IIl.var_game_INetworkCallback_a.a(message);
-                }
-                catch (Exception exception) {}
             }
+        } catch (Exception ignored) {
         }
-        catch (Exception exception) {}
         if (this.I1Il11IIl.var_boolean_a) {
+            if (this.I1Il11IIl.connState.getState() != ArmyConnectionState.FAILED) {
+                this.I1Il11IIl.connState.fail(ArmyConnectionState.ERR_DISCONNECTED_MID, "Disconnected");
+            }
             if (this.I1Il11IIl.var_game_INetworkCallback_a != null) {
                 this.I1Il11IIl.var_game_INetworkCallback_a.b();
             }
@@ -94,27 +105,95 @@ implements Runnable {
         }
     }
 
-    private void l1Il11l11l(Message object) {
+    private void dispatchIncoming(Message message) {
+        if (message == null) return;
         try {
-            int n;
-            int n2 = ((Message)object).java_io_DataInputStream_a().readByte();
-            this.I1Il11IIl.var_byte_arr_a = new byte[n2];
-            for (n = 0; n < n2; ++n) {
-                this.I1Il11IIl.var_byte_arr_a[n] = ((Message)object).java_io_DataInputStream_a().readByte();
+            if (message.a == ArmySecurityConfig.CMD_HANDSHAKE_V2 && !this.I1Il11IIl.c) {
+                this.handleHandshakeV2(message);
+                return;
             }
-            for (n = 0; n < this.I1Il11IIl.var_byte_arr_a.length - 1; ++n) {
-                byte[] byArray = this.I1Il11IIl.var_byte_arr_a;
-                int n3 = n + 1;
-                byArray[n3] = (byte)(byArray[n3] ^ this.I1Il11IIl.var_byte_arr_a[n]);
+            if (message.a == -27 && !this.I1Il11IIl.c) {
+                this.handleLegacyKey(message);
+                return;
             }
-            this.I1Il11IIl.c = true;
-            return;
+            if (message.a == 3) {
+                this.I1Il11IIl.connState.setState(ArmyConnectionState.CONNECTED);
+            }
+            if (this.I1Il11IIl.var_game_INetworkCallback_a != null) {
+                this.I1Il11IIl.var_game_INetworkCallback_a.a(message);
+            }
+        } catch (Exception ignored) {
         }
-        catch (IOException iOException) {
-            IOException iOException2 = iOException;
-            iOException.printStackTrace();
-            return;
+    }
+
+    private void handleHandshakeV2(Message msg) {
+        try {
+            DataInputStream dis = msg.java_io_DataInputStream_a();
+            int keyLen = dis.readByte() & 0xFF;
+            if (keyLen < 16 || keyLen > 64) {
+                this.I1Il11IIl.failConnection(ArmyConnectionState.ERR_HANDSHAKE_INVALID, "Invalid keyLength");
+                return;
+            }
+            byte[] encKey = new byte[keyLen];
+            dis.readFully(encKey);
+            byte[] rawKey = ArmyFrameCodec.unchainSessionKey(encKey);
+            ArmyCryptoMath.wipe(encKey);
+
+            String nonce = dis.readUTF();
+            int chunkOffset = dis.readInt();
+            int chunkLength = dis.readInt();
+            String classProbePath = dis.readUTF();
+
+            if (nonce == null || nonce.trim().length() == 0) {
+                ArmyCryptoMath.wipe(rawKey);
+                this.I1Il11IIl.failConnection(ArmyConnectionState.ERR_EMPTY_NONCE, "Empty nonce");
+                return;
+            }
+            if (chunkOffset < 0 || chunkLength < 0 || chunkLength > 65536) {
+                ArmyCryptoMath.wipe(rawKey);
+                this.I1Il11IIl.failConnection(ArmyConnectionState.ERR_HANDSHAKE_INVALID, "Invalid chunk bounds");
+                return;
+            }
+            if (classProbePath != null && classProbePath.length() > 0 && !ArmySecurityConfig.isAllowedProbePath(classProbePath)) {
+                ArmyCryptoMath.wipe(rawKey);
+                this.I1Il11IIl.failConnection(ArmyConnectionState.ERR_HANDSHAKE_INVALID, "Probe path outside allowlist");
+                return;
+            }
+
+            // Chi bat XOR phien sau khi validate thanh cong toan bo handshake
+            this.I1Il11IIl.var_byte_arr_a = rawKey;
+            this.I1Il11IIl.c = true;
+            this.I1Il11IIl.connState.applyHandshakeV2(nonce, chunkOffset, chunkLength, classProbePath);
+
+            // Xep hang CMD -1 payload [2] truoc khi gui Login CMD 1 (Phan D)
+            Message ack = new Message(ArmySecurityConfig.CMD_PROTOCOL_ACK);
+            ack.java_io_DataOutputStream_a().writeByte(ArmySecurityConfig.PROTOCOL_ACK_MODE);
+            MessageHandler.game_GameHelper46_a(this.I1Il11IIl).a(ack);
+
+            // Gui goi Login da ky neu nguoi choi da bam Dang nhap
+            this.I1Il11IIl.flushPendingLoginLocked();
+        } catch (IOException e) {
+            this.I1Il11IIl.failConnection(ArmyConnectionState.ERR_HANDSHAKE_INVALID, "Malformed handshake");
+        }
+    }
+
+    private void handleLegacyKey(Message object) {
+        try {
+            DataInputStream dis = object.java_io_DataInputStream_a();
+            int n2 = dis.readByte() & 0xFF;
+            if (n2 < 8 || n2 > 64) {
+                this.I1Il11IIl.failConnection(ArmyConnectionState.ERR_HANDSHAKE_INVALID, "Invalid legacy keyLen");
+                return;
+            }
+            byte[] encKey = new byte[n2];
+            dis.readFully(encKey);
+            this.I1Il11IIl.var_byte_arr_a = ArmyFrameCodec.unchainSessionKey(encKey);
+            ArmyCryptoMath.wipe(encKey);
+            this.I1Il11IIl.c = true;
+            this.I1Il11IIl.connState.applyLegacyHandshake();
+            this.I1Il11IIl.flushPendingLoginLocked();
+        } catch (IOException e) {
+            this.I1Il11IIl.failConnection(ArmyConnectionState.ERR_HANDSHAKE_INVALID, "Legacy key error");
         }
     }
 }
-

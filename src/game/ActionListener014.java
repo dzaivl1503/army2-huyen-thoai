@@ -19,7 +19,7 @@ implements IActionListener {
 
     public final void a() {
         int n;
-        ConnectionWatchdog.game_ConnectionWatchdog_a().a(CharacterUpgradeScreen.a(this.l11IIlIIIIIl));
+        ConnectionWatchdog.game_ConnectionWatchdog_a().sendAddPoints(CharacterUpgradeScreen.a(this.l11IIlIIIIIl));
         CharacterUpgradeScreen.a(this.l11IIlIIIIIl, TerrainMidlet.myInfo.var_short_a);
         for (n = 0; n < 5; ++n) {
             this.l11IIlIIIIIl.b[n] = 0;

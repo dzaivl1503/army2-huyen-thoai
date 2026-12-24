@@ -24,6 +24,10 @@ public final class ConnectionWatchdog {
     }
 
     public final void a(String string, String string2, String string3) {
+        if (this.var_game_IServerListener_l11llllI instanceof MessageHandler) {
+            ((MessageHandler) this.var_game_IServerListener_l11llllI).queueProtectedLogin(string, string2, string3);
+            return;
+        }
         Message message = new Message(1);
         try {
             message.java_io_DataOutputStream_a().writeUTF(string);
@@ -31,10 +35,7 @@ public final class ConnectionWatchdog {
             message.java_io_DataOutputStream_a().writeUTF(string3);
             this.var_game_IServerListener_l11llllI.a(message);
             message.void_a();
-            return;
-        }
-        catch (Exception exception) {
-            return;
+        } catch (Exception exception) {
         }
     }
 
@@ -519,13 +520,18 @@ public final class ConnectionWatchdog {
     }
 
     public final void a(short[] sArray) {
+        int[] arr = new int[]{sArray[0], sArray[1], sArray[2], sArray[3], sArray[4]};
+        this.sendAddPoints(arr);
+    }
+
+    public final void sendAddPoints(int[] sArray) {
         Message message = new Message(98);
         try {
-            message.java_io_DataOutputStream_a().writeShort(sArray[0]);
-            message.java_io_DataOutputStream_a().writeShort(sArray[1]);
-            message.java_io_DataOutputStream_a().writeShort(sArray[2]);
-            message.java_io_DataOutputStream_a().writeShort(sArray[3]);
-            message.java_io_DataOutputStream_a().writeShort(sArray[4]);
+            message.java_io_DataOutputStream_a().writeInt(sArray[0]);
+            message.java_io_DataOutputStream_a().writeInt(sArray[1]);
+            message.java_io_DataOutputStream_a().writeInt(sArray[2]);
+            message.java_io_DataOutputStream_a().writeInt(sArray[3]);
+            message.java_io_DataOutputStream_a().writeInt(sArray[4]);
         }
         catch (Exception exception) {}
         this.var_game_IServerListener_l11llllI.a(message);
@@ -764,8 +770,8 @@ public final class ConnectionWatchdog {
             message.java_io_DataOutputStream_a().writeByte(by);
             if (by == 1) {
                 message.java_io_DataOutputStream_a().writeByte(by2);
-                message.java_io_DataOutputStream_a().writeShort(s);
-                message.java_io_DataOutputStream_a().writeShort((short) qty);
+                message.java_io_DataOutputStream_a().writeInt(s);
+                message.java_io_DataOutputStream_a().writeInt(qty);
             }
         }
         catch (Exception exception) {}
@@ -1044,6 +1050,327 @@ public final class ConnectionWatchdog {
         catch (Exception exception) {}
         this.var_game_IServerListener_l11llllI.a(message);
         message.void_a();
+    }
+
+    /**
+     * Tai Xiu: admin dieu khien cau (type 2).
+     * short magic 21592, byte version 1, byte type 2, long targetRound, long nonce, byte op, byte d1, byte d2, byte d3.
+     */
+    public final void sendTaiXiuAdmin(long targetRound, long nonce, byte op, byte d1, byte d2, byte d3) {
+        if (this.var_game_IServerListener_l11llllI == null) {
+            return;
+        }
+        Message message = new Message((byte)TaiXiuHandler.CMD_TAI_XIU);
+        try {
+            message.java_io_DataOutputStream_a().writeShort((short)TaiXiuHandler.MAGIC);
+            message.java_io_DataOutputStream_a().writeByte(TaiXiuHandler.VERSION);
+            message.java_io_DataOutputStream_a().writeByte(2);
+            message.java_io_DataOutputStream_a().writeLong(targetRound);
+            message.java_io_DataOutputStream_a().writeLong(nonce);
+            message.java_io_DataOutputStream_a().writeByte(op);
+            message.java_io_DataOutputStream_a().writeByte(d1);
+            message.java_io_DataOutputStream_a().writeByte(d2);
+            message.java_io_DataOutputStream_a().writeByte(d3);
+        }
+        catch (Exception exception) {}
+        this.var_game_IServerListener_l11llllI.a(message);
+        message.void_a();
+    }
+
+    private Message createPhomMessage(int sub) throws Exception {
+        Message message = new Message((byte)PhomHandler.CMD_PHOM);
+        message.java_io_DataOutputStream_a().writeShort((short)PhomHandler.MAGIC);
+        message.java_io_DataOutputStream_a().writeByte(PhomHandler.VERSION);
+        message.java_io_DataOutputStream_a().writeByte(sub);
+        return message;
+    }
+
+    private void dispatchPhomMessage(Message message) {
+        if (this.var_game_IServerListener_l11llllI == null || message == null) {
+            return;
+        }
+        this.var_game_IServerListener_l11llllI.a(message);
+        message.void_a();
+    }
+
+    public final void sendPhomRoomList() {
+        try { this.dispatchPhomMessage(this.createPhomMessage(PhomHandler.C2S_REQ_ROOMS)); } catch (Exception e) {}
+    }
+
+    public final void sendPhomBoardList(byte roomId) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_REQ_BOARDS);
+            m.java_io_DataOutputStream_a().writeByte(roomId);
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomJoinBoard(byte roomId, byte boardId, String password) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_JOIN_BOARD);
+            m.java_io_DataOutputStream_a().writeByte(roomId);
+            m.java_io_DataOutputStream_a().writeByte(boardId);
+            m.java_io_DataOutputStream_a().writeUTF(password != null ? password : "");
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomJoinAny(byte roomId) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_JOIN_ANY);
+            m.java_io_DataOutputStream_a().writeByte(roomId);
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomLeave() {
+        try { this.dispatchPhomMessage(this.createPhomMessage(PhomHandler.C2S_LEAVE_BOARD)); } catch (Exception e) {}
+    }
+
+    public final void sendPhomReady(boolean ready) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_READY);
+            m.java_io_DataOutputStream_a().writeBoolean(ready);
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomSetMoney(long betXu) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_SET_MONEY);
+            m.java_io_DataOutputStream_a().writeLong(betXu);
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomSetPassword(String pass) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_SET_PASSWORD);
+            m.java_io_DataOutputStream_a().writeUTF(pass != null ? pass : "");
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomKick(int targetUserId) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_KICK);
+            m.java_io_DataOutputStream_a().writeInt(targetUserId);
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomStart() {
+        try { this.dispatchPhomMessage(this.createPhomMessage(PhomHandler.C2S_START_GAME)); } catch (Exception e) {}
+    }
+
+    public final void sendPhomChat(String text) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_CHAT);
+            m.java_io_DataOutputStream_a().writeUTF(text != null ? text : "");
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomDraw() {
+        try { this.dispatchPhomMessage(this.createPhomMessage(PhomHandler.C2S_DRAW)); } catch (Exception e) {}
+    }
+
+    public final void sendPhomEat(byte[] partnerCards) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_EAT);
+            int len = partnerCards != null ? partnerCards.length : 0;
+            m.java_io_DataOutputStream_a().writeByte(len);
+            for (int i = 0; i < len; ++i) {
+                m.java_io_DataOutputStream_a().writeByte(partnerCards[i]);
+            }
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomDiscard(byte cardId) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_DISCARD);
+            m.java_io_DataOutputStream_a().writeByte(cardId);
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomLower(byte[] groupedCards) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_LOWER_PHOM);
+            int len = groupedCards != null ? groupedCards.length : 0;
+            m.java_io_DataOutputStream_a().writeByte(len);
+            for (int i = 0; i < len; ++i) {
+                m.java_io_DataOutputStream_a().writeByte(groupedCards[i]);
+            }
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendPhomSendCard(byte cardId, byte targetSeat, byte targetPhomIdx) {
+        try {
+            Message m = this.createPhomMessage(PhomHandler.C2S_SEND_CARD);
+            m.java_io_DataOutputStream_a().writeByte(cardId);
+            m.java_io_DataOutputStream_a().writeByte(targetSeat);
+            m.java_io_DataOutputStream_a().writeByte(targetPhomIdx);
+            this.dispatchPhomMessage(m);
+        } catch (Exception e) {}
+    }
+
+    private Message createLiengMessage(int subCmd) throws java.io.IOException {
+        Message message = new Message((byte)LiengHandler.CMD_LIENG);
+        message.java_io_DataOutputStream_a().writeShort((short)LiengHandler.MAGIC);
+        message.java_io_DataOutputStream_a().writeByte(LiengHandler.VERSION);
+        message.java_io_DataOutputStream_a().writeByte(subCmd);
+        return message;
+    }
+
+    private void dispatchLiengMessage(Message message) {
+        if (this.var_game_IServerListener_l11llllI == null || message == null) return;
+        this.var_game_IServerListener_l11llllI.a(message);
+        message.void_a();
+    }
+
+    public final void sendLiengRoomList() {
+        try { this.dispatchLiengMessage(this.createLiengMessage(LiengHandler.C2S_REQ_ROOMS)); } catch (Exception e) {}
+    }
+
+    public final void sendLiengBoardList(byte roomId) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_REQ_BOARDS);
+            m.java_io_DataOutputStream_a().writeByte(roomId);
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengJoinBoard(byte roomId, byte boardId, String password) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_JOIN_BOARD);
+            m.java_io_DataOutputStream_a().writeByte(roomId);
+            m.java_io_DataOutputStream_a().writeByte(boardId);
+            m.java_io_DataOutputStream_a().writeUTF(password != null ? password : "");
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengJoinAny(byte roomId) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_JOIN_ANY);
+            m.java_io_DataOutputStream_a().writeByte(roomId);
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengLeave() {
+        try { this.dispatchLiengMessage(this.createLiengMessage(LiengHandler.C2S_LEAVE_BOARD)); } catch (Exception e) {}
+    }
+
+    public final void sendLiengReady(boolean ready) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_READY);
+            m.java_io_DataOutputStream_a().writeBoolean(ready);
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengSetMoney(long betXu) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_SET_MONEY);
+            m.java_io_DataOutputStream_a().writeLong(betXu);
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengSetPassword(String pass) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_SET_PASSWORD);
+            m.java_io_DataOutputStream_a().writeUTF(pass != null ? pass : "");
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengKick(int targetUserId) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_KICK);
+            m.java_io_DataOutputStream_a().writeInt(targetUserId);
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengStart() {
+        try { this.dispatchLiengMessage(this.createLiengMessage(LiengHandler.C2S_START_GAME)); } catch (Exception e) {}
+    }
+
+    public final void sendLiengChat(String text) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_CHAT);
+            m.java_io_DataOutputStream_a().writeUTF(text != null ? text : "");
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengFold() {
+        try { this.dispatchLiengMessage(this.createLiengMessage(LiengHandler.C2S_FOLD)); } catch (Exception e) {}
+    }
+
+    public final void sendLiengCall() {
+        try { this.dispatchLiengMessage(this.createLiengMessage(LiengHandler.C2S_CALL)); } catch (Exception e) {}
+    }
+
+    public final void sendLiengRaise(long raiseExtraXu) {
+        try {
+            Message m = this.createLiengMessage(LiengHandler.C2S_RAISE);
+            m.java_io_DataOutputStream_a().writeLong(raiseExtraXu);
+            this.dispatchLiengMessage(m);
+        } catch (Exception e) {}
+    }
+
+    public final void sendLiengAllIn() {
+        try { this.dispatchLiengMessage(this.createLiengMessage(LiengHandler.C2S_ALL_IN)); } catch (Exception e) {}
+    }
+
+    private Message createServerUiMessage(int subCmd) throws java.io.IOException {
+        Message m = new Message((byte) ServerUiHandler.CMD_SERVER_UI);
+        m.java_io_DataOutputStream_a().writeShort(ServerUiHandler.MAGIC);
+        m.java_io_DataOutputStream_a().writeByte(ServerUiHandler.VERSION);
+        m.java_io_DataOutputStream_a().writeByte(subCmd);
+        return m;
+    }
+
+    public final void sendServerUiOpen(String screenKey) {
+        if (this.var_game_IServerListener_l11llllI == null) return;
+        try {
+            Message m = this.createServerUiMessage(ServerUiHandler.C2S_OPEN);
+            m.java_io_DataOutputStream_a().writeUTF(screenKey != null ? screenKey : "hub");
+            m.java_io_DataOutputStream_a().writeShort(GameCanvas.var_int_b);
+            m.java_io_DataOutputStream_a().writeShort(GameCanvas.var_int_c);
+            this.var_game_IServerListener_l11llllI.a(m);
+            m.void_a();
+        } catch (Exception e) {}
+    }
+
+    public final void sendServerUiAction(short screenId, short actionId, String payload) {
+        if (this.var_game_IServerListener_l11llllI == null) return;
+        try {
+            Message m = this.createServerUiMessage(ServerUiHandler.C2S_ACTION);
+            m.java_io_DataOutputStream_a().writeShort(screenId);
+            m.java_io_DataOutputStream_a().writeShort(actionId);
+            m.java_io_DataOutputStream_a().writeUTF(payload != null ? payload : "");
+            m.java_io_DataOutputStream_a().writeShort(GameCanvas.var_int_b);
+            m.java_io_DataOutputStream_a().writeShort(GameCanvas.var_int_c);
+            this.var_game_IServerListener_l11llllI.a(m);
+            m.void_a();
+        } catch (Exception e) {}
+    }
+
+    public final void sendServerUiClose(short screenId) {
+        if (this.var_game_IServerListener_l11llllI == null) return;
+        try {
+            Message m = this.createServerUiMessage(ServerUiHandler.C2S_CLOSE);
+            m.java_io_DataOutputStream_a().writeShort(screenId);
+            this.var_game_IServerListener_l11llllI.a(m);
+            m.void_a();
+        } catch (Exception e) {}
     }
 
     public final void sendTownEnter(byte zoneId) {
@@ -1578,46 +1905,6 @@ public final class ConnectionWatchdog {
             message.java_io_DataOutputStream_a().writeShort(seq);
             message.java_io_DataOutputStream_a().writeShort(adpcmFrame.length);
             message.java_io_DataOutputStream_a().write(adpcmFrame);
-        }
-        catch (Exception exception) {}
-        this.var_game_IServerListener_l11llllI.a(message);
-        message.void_a();
-    }
-
-    public final void sendBauCuaBet(byte[] byArray) {
-        Message message = new Message((byte)-98);
-        try {
-            message.java_io_DataOutputStream_a().writeByte(1);
-            for (int i = 0; i < 6; ++i) {
-                message.java_io_DataOutputStream_a().writeByte(byArray[i]);
-            }
-        }
-        catch (Exception exception) {}
-        this.var_game_IServerListener_l11llllI.a(message);
-        message.void_a();
-    }
-
-    public final void sendBauCuaTransfer(byte by, byte by2, byte by3, byte by4, byte by5) {
-        Message message = new Message((byte)-98);
-        try {
-            message.java_io_DataOutputStream_a().writeByte(6);
-            message.java_io_DataOutputStream_a().writeByte(by);
-            message.java_io_DataOutputStream_a().writeByte(by2);
-            message.java_io_DataOutputStream_a().writeByte(by3);
-            message.java_io_DataOutputStream_a().writeByte(by4);
-            message.java_io_DataOutputStream_a().writeByte(by5);
-        }
-        catch (Exception exception) {}
-        this.var_game_IServerListener_l11llllI.a(message);
-        message.void_a();
-    }
-
-    public final void sendBauCuaPass(byte by, byte by2) {
-        Message message = new Message((byte)-98);
-        try {
-            message.java_io_DataOutputStream_a().writeByte(3);
-            message.java_io_DataOutputStream_a().writeByte(by);
-            message.java_io_DataOutputStream_a().writeByte(by2);
         }
         catch (Exception exception) {}
         this.var_game_IServerListener_l11llllI.a(message);

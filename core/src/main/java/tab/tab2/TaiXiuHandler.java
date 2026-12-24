@@ -28,6 +28,12 @@ public final class TaiXiuHandler {
     public static final int SIDE_XIU = 0;
     public static final int SIDE_TAI = 1;
 
+    public static final int ADMIN_OP_CLEAR = 0;
+    public static final int ADMIN_OP_TAI = 1;
+    public static final int ADMIN_OP_XIU = 2;
+    public static final int ADMIN_OP_DICE = 3;
+    public static final int ADMIN_OP_CLEAR_ALL = 4;
+
     private TaiXiuHandler() {
     }
 
@@ -94,6 +100,29 @@ public final class TaiXiuHandler {
         for (int i = 0; i < hLen; ++i) {
             p.history[i] = in.readByte();
         }
+        if (in.available() > 0) {
+            p.isAdmin = in.readUnsignedByte() == 1;
+            if (p.isAdmin && in.available() > 0) {
+                p.adminCurrentForced = in.readUTF();
+                p.adminCurrentSide = in.readByte();
+                int sCount = in.readUnsignedByte();
+                if (sCount < 0 || sCount > 10) {
+                    sCount = 0;
+                }
+                p.scheduledRounds = new long[sCount];
+                p.scheduledSides = new byte[sCount];
+                p.scheduledD1 = new byte[sCount];
+                p.scheduledD2 = new byte[sCount];
+                p.scheduledD3 = new byte[sCount];
+                for (int i = 0; i < sCount; ++i) {
+                    p.scheduledRounds[i] = in.readLong();
+                    p.scheduledSides[i] = in.readByte();
+                    p.scheduledD1[i] = in.readByte();
+                    p.scheduledD2[i] = in.readByte();
+                    p.scheduledD3[i] = in.readByte();
+                }
+            }
+        }
         if (p.taiTotal < 0L || p.xiuTotal < 0L || p.ownTai < 0L || p.ownXiu < 0L || p.taiPlayers < 0 || p.xiuPlayers < 0) {
             return null;
         }
@@ -122,5 +151,13 @@ public final class TaiXiuHandler {
         public int d3;
         public int tax;
         public byte[] history = new byte[0];
+        public boolean isAdmin;
+        public String adminCurrentForced = "";
+        public int adminCurrentSide = -1;
+        public long[] scheduledRounds = new long[0];
+        public byte[] scheduledSides = new byte[0];
+        public byte[] scheduledD1 = new byte[0];
+        public byte[] scheduledD2 = new byte[0];
+        public byte[] scheduledD3 = new byte[0];
     }
 }

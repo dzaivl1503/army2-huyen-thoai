@@ -43,24 +43,21 @@ public class LibGDXFloatingButton {
 
     private void loadResources() {
         try {
-            if (Gdx.files.internal("menu.png").exists()) {
-                menuButtonTexture = new Texture(Gdx.files.internal("menu.png"));
-            } else if (Gdx.files.internal("res/menu.png").exists()) {
-                menuButtonTexture = new Texture(Gdx.files.internal("res/menu.png"));
-            } else if (Gdx.files.internal("controlTab.png").exists()) {
-                menuButtonTexture = new Texture(Gdx.files.internal("controlTab.png"));
+            menuButtonTexture = Main.loadTextureFromArchiveOrFiles("menu.png");
+            if (menuButtonTexture == null) {
+                menuButtonTexture = Main.loadTextureFromArchiveOrFiles("res/menu.png");
+            }
+            if (menuButtonTexture == null) {
+                menuButtonTexture = Main.loadTextureFromArchiveOrFiles("controlTab.png");
             }
 
             for (int i = 0; i < NUM_TABS; i++) {
                 String p1 = "pb" + (i + 1) + ".png";
                 String p2 = "res/pb" + (i + 1) + ".png";
-                if (Gdx.files.internal(p1).exists()) {
-                    tabTextures[i] = new Texture(Gdx.files.internal(p1));
-                } else if (Gdx.files.internal(p2).exists()) {
-                    tabTextures[i] = new Texture(Gdx.files.internal(p2));
-                } else if (Gdx.files.internal("tab.png").exists()) {
-                    tabTextures[i] = new Texture(Gdx.files.internal("tab.png"));
-                }
+                Texture t = Main.loadTextureFromArchiveOrFiles(p1);
+                if (t == null) t = Main.loadTextureFromArchiveOrFiles(p2);
+                if (t == null) t = Main.loadTextureFromArchiveOrFiles("tab.png");
+                tabTextures[i] = t;
             }
         } catch (Exception e) {
             System.out.println("Error loading tab button resources: " + e.getMessage());

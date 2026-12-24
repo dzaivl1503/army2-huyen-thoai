@@ -9,7 +9,8 @@
     <resource>
       <directory>../assets</directory>
       <includes>
-        <include>**</include>
+        <include>r.dat</include>
+        <include>assets.txt</include>
       </includes>
       <skipPngCrush>true</skipPngCrush>
     </resource>

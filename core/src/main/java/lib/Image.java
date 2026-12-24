@@ -63,6 +63,10 @@ public class Image {
 
     public static Image createImage(final String url) throws IOException {
         if (url == null) return null;
+        byte[] packed = Main.getEncryptedAssetBytes(url);
+        if (packed != null && packed.length > 0) {
+            return createImage(packed, 0, packed.length);
+        }
         String path = url.startsWith("/") ? url.substring(1) : url;
         Pixmap pixmap = null;
         try {

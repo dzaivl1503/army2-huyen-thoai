@@ -18,7 +18,7 @@ public final class PlayerAccountInfo {
     public int var_int_b;
     public int var_int_c;
     public long var_long_b;
-    public short var_short_a;
+    public int var_short_a;
     public int var_int_d;
     public byte var_byte_a;
     public short var_short_b;
@@ -28,12 +28,12 @@ public final class PlayerAccountInfo {
     public long e;
     public long xuKhoa;
     public long luongKhoa;
-    public short[] var_short_arr_a = new short[5];
+    public int[] var_short_arr_a = new int[5];
     public EquipSlotSet var_game_EquipSlotSet_a;
     public EquipSlotSet var_game_EquipSlotSet_b;
     public String var_java_lang_String_b;
     public int f;
-    public short[] var_short_arr_b = new short[5];
+    public int[] var_short_arr_b = new int[5];
     public byte[] var_byte_arr_a = new byte[5];
     public byte[] var_byte_arr_b = new byte[5];
     public int[] var_int_arr_a = new int[5];

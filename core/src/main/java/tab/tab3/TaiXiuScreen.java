@@ -120,15 +120,58 @@ extends BaseScreen {
     private int doorBoxW;
     private int doorBoxH;
 
+    // Trang thai & Form cai cau Tai Xiu danh rieng cho Admin (server quyet dinh isAdmin)
+    private boolean isAdmin = false;
+    private String adminCurrentForced = "";
+    private int adminCurrentSide = -1;
+    private long[] scheduledRounds = new long[0];
+    private byte[] scheduledSides = new byte[0];
+    private byte[] scheduledD1 = new byte[0];
+    private byte[] scheduledD2 = new byte[0];
+    private byte[] scheduledD3 = new byte[0];
+
+    private boolean adminFormOpen = false;
+    private long adminTargetRound = 1L;
+    private int adminDice1 = 4;
+    private int adminDice2 = 5;
+    private int adminDice3 = 6;
+    private int adminScroll = 0;
+    private int adminMaxScroll = 0;
+    private int adminFocus = 0; // 0=Tai, 1=Xiu, 2=PhienNay, 3=PhienSau, 4=Cai3XX, 5=HuyPhien, 6=HuyTatCa
+    private long adminNonce = 0L;
+    private String adminFeedback = "";
+
+    private int adminBtnX;
+    private int adminBtnY;
+    private int adminBtnW;
+    private int adminBtnH;
+
+    private int afCloseX, afCloseY, afCloseW, afCloseH;
+    private int afBodyY, afBodyH;
+    private int afCurBtnX, afCurBtnY, afCurBtnW, afCurBtnH;
+    private int afNextBtnX, afNextBtnY, afNextBtnW, afNextBtnH;
+    private int afMinusX, afMinusY, afMinusW, afMinusH;
+    private int afPlusX, afPlusY, afPlusW, afPlusH;
+    private int afTaiX, afTaiY, afTaiW, afTaiH;
+    private int afXiuX, afXiuY, afXiuW, afXiuH;
+    private int afD1X, afD1Y, afD2X, afD2Y, afD3X, afD3Y, afDiceBtnW, afDiceBtnH;
+    private int afSetDiceX, afSetDiceY, afSetDiceW, afSetDiceH;
+    private int afClearOneX, afClearOneY, afClearOneW, afClearOneH;
+    private int afClearAllX, afClearAllY, afClearAllW, afClearAllH;
+
     private GameCommand cmdBet;
     private GameCommand cmdSwitch;
     private GameCommand cmdExit;
+    private GameCommand cmdAdminSelect;
+    private GameCommand cmdAdminClose;
 
     public TaiXiuScreen() {
         ensureImages();
         this.cmdBet = new GameCommand("Đặt Tài", new CmdBet());
         this.cmdSwitch = new GameCommand("Đổi cửa", new CmdSwitch());
         this.cmdExit = new GameCommand("Trở ra", new CmdExit());
+        this.cmdAdminSelect = new GameCommand("Chọn", new CmdAdminSelect());
+        this.cmdAdminClose = new GameCommand("Đóng", new CmdAdminClose());
         this.f = this.cmdBet;
         this.g = this.cmdSwitch;
         this.h = this.cmdExit;
@@ -178,13 +221,26 @@ extends BaseScreen {
         this.nextPoll = 0L;
         this.scroll = 0;
         this.draggingBowl = false;
+        this.adminFormOpen = false;
+        this.adminScroll = 0;
+        this.adminFeedback = "";
+        this.adminNonce = 0L;
         this.updateSoftkeys();
         super.b_();
         this.poll();
     }
 
     private void updateSoftkeys() {
-        this.cmdBet.var_java_lang_String_a = (this.selectedSide == TaiXiuHandler.SIDE_TAI) ? "Đặt Tài" : "Đặt Xỉu";
+        if (this.adminFormOpen) {
+            this.f = this.cmdAdminSelect;
+            this.g = null;
+            this.h = this.cmdAdminClose;
+        } else {
+            this.cmdBet.var_java_lang_String_a = (this.selectedSide == TaiXiuHandler.SIDE_TAI) ? "Đặt Tài" : "Đặt Xỉu";
+            this.f = this.cmdBet;
+            this.g = this.cmdSwitch;
+            this.h = this.cmdExit;
+        }
     }
 
     private void resetBowlClosed() {
@@ -269,9 +325,33 @@ extends BaseScreen {
         }
         this.tax = p.tax;
         this.history = p.history == null ? new byte[0] : p.history;
+        this.isAdmin = p.isAdmin;
+        if (p.isAdmin) {
+            this.adminCurrentForced = p.adminCurrentForced == null ? "" : p.adminCurrentForced;
+            this.adminCurrentSide = p.adminCurrentSide;
+            this.scheduledRounds = p.scheduledRounds == null ? new long[0] : p.scheduledRounds;
+            this.scheduledSides = p.scheduledSides == null ? new byte[0] : p.scheduledSides;
+            this.scheduledD1 = p.scheduledD1 == null ? new byte[0] : p.scheduledD1;
+            this.scheduledD2 = p.scheduledD2 == null ? new byte[0] : p.scheduledD2;
+            this.scheduledD3 = p.scheduledD3 == null ? new byte[0] : p.scheduledD3;
+            long minEdit = this.minEditableRound();
+            if (this.adminTargetRound < minEdit) {
+                this.adminTargetRound = minEdit;
+            }
+        } else {
+            this.adminCurrentForced = "";
+            this.adminCurrentSide = -1;
+            this.scheduledRounds = new long[0];
+            if (this.adminFormOpen) {
+                this.closeAdminForm();
+            }
+        }
         this.loaded = true;
         this.lastReply = this.receivedAt;
-        if (p.nonce != 0L && p.nonce == this.nonce) {
+        if (p.nonce != 0L && p.nonce == this.adminNonce) {
+            this.adminNonce = 0L;
+            this.adminFeedback = p.message == null ? "" : p.message;
+        } else if (p.nonce != 0L && p.nonce == this.nonce) {
             this.waiting = false;
             this.nonce = 0L;
             this.message = p.message == null ? "" : p.message;
@@ -489,6 +569,21 @@ extends BaseScreen {
         FontRenderer.e.a(g, fit(this.statusText(nowMs), innerW, FontRenderer.e), w / 2, y, 2);
         y += lh + 3;
 
+        // 1b. Dong trang thai cau danh rieng cho Admin (nguoi choi thuong khong thay)
+        if (this.isAdmin && this.loaded) {
+            String curLabel = (this.adminCurrentForced != null && this.adminCurrentForced.length() > 0)
+                    ? this.adminCurrentForced
+                    : "Ngẫu nhiên";
+            int stripBg = (this.adminCurrentSide == TaiXiuHandler.SIDE_TAI) ? C_TAI_DOT
+                    : (this.adminCurrentSide == TaiXiuHandler.SIDE_XIU ? C_XIU_DOT : 0x3A4F6B);
+            g.setColor(stripBg);
+            g.fillRect(innerX, y, innerW, lh + 4);
+            g.setColor(C_BOX_SEL);
+            g.drawRect(innerX, y, innerW, lh + 4);
+            FontRenderer.e.a(g, fit("ADMIN #" + this.round + ": " + curLabel, innerW - 8, FontRenderer.e), w / 2, y + 2, 2);
+            y += lh + 7;
+        }
+
         // 2. Dia + 3 xuc xac + Bat (co rung lac & keo bat)
         boolean shaking = (this.phase == TaiXiuHandler.PHASE_ROLLING)
                 || (this.phase == TaiXiuHandler.PHASE_BETTING && this.showBowl && nowMs < this.startShakeUntil);
@@ -573,16 +668,34 @@ extends BaseScreen {
 
         y += DISH_H + 3;
 
-        // 2b. Nut chon che do Hien bat / An bat
+        // 2b. Nut chon che do Hien bat / An bat (+ nut Cai cau cho Admin)
         this.toggleW = 114;
         this.toggleH = lh + 4;
-        this.toggleX = (w - this.toggleW) / 2;
         this.toggleY = y;
+        if (this.isAdmin) {
+            this.adminBtnW = 84;
+            this.adminBtnH = this.toggleH;
+            int totalBtnW = this.toggleW + 6 + this.adminBtnW;
+            this.toggleX = (w - totalBtnW) / 2;
+            this.adminBtnX = this.toggleX + this.toggleW + 6;
+            this.adminBtnY = y;
+        } else {
+            this.toggleX = (w - this.toggleW) / 2;
+            this.adminBtnW = 0;
+            this.adminBtnH = 0;
+        }
         g.setColor(this.showBowl ? C_OWN : C_PANEL_BG);
         g.fillRect(this.toggleX, this.toggleY, this.toggleW, this.toggleH);
         g.setColor(C_PANEL_BORDER);
         g.drawRect(this.toggleX, this.toggleY, this.toggleW, this.toggleH);
-        FontRenderer.e.a(g, this.showBowl ? "Hiện bát: Bật" : "Hiện bát: Tắt", w / 2, this.toggleY + 2, 2);
+        FontRenderer.e.a(g, this.showBowl ? "Hiện bát: Bật" : "Hiện bát: Tắt", this.toggleX + this.toggleW / 2, this.toggleY + 2, 2);
+        if (this.isAdmin) {
+            g.setColor(0xB83227);
+            g.fillRect(this.adminBtnX, this.adminBtnY, this.adminBtnW, this.adminBtnH);
+            g.setColor(C_BOX_SEL);
+            g.drawRect(this.adminBtnX, this.adminBtnY, this.adminBtnW, this.adminBtnH);
+            FontRenderer.e.a(g, "Cài cầu", this.adminBtnX + this.adminBtnW / 2, this.adminBtnY + 2, 2);
+        }
         y += this.toggleH + 5;
 
         // 3. 2 cua dat cuoc: Tai (trai) | Xiu (phai)
@@ -645,6 +758,10 @@ extends BaseScreen {
             FontRenderer.e.a(g, fit(s, this.panelW - 24, FontRenderer.e), w / 2, barY, 2);
         }
 
+        if (this.adminFormOpen && this.isAdmin) {
+            this.paintAdminForm(g, w, h, lh);
+        }
+
         super.a(g);
     }
 
@@ -683,6 +800,11 @@ extends BaseScreen {
         }
         super.void_b();
         int lh = line();
+
+        if (this.adminFormOpen && this.isAdmin) {
+            this.handleAdminFormInput(lh);
+            return;
+        }
 
         // Xu ly keo bat khi ra ket qua (che do Hien bat)
         if (this.phase == TaiXiuHandler.PHASE_RESULT && this.showBowl && !this.bowlOpened) {
@@ -746,7 +868,10 @@ extends BaseScreen {
             this.scroll = Math.min(this.maxScroll, this.scroll + lh);
         }
         if (GameCanvas.var_boolean_c) {
-            if (GameCanvas.a(this.toggleX, this.toggleY, this.toggleW, this.toggleH)) {
+            if (this.isAdmin && this.adminBtnW > 0 && GameCanvas.a(this.adminBtnX, this.adminBtnY, this.adminBtnW, this.adminBtnH)) {
+                GameCanvas.var_boolean_c = false;
+                this.openAdminForm();
+            } else if (GameCanvas.a(this.toggleX, this.toggleY, this.toggleW, this.toggleH)) {
                 GameCanvas.var_boolean_c = false;
                 this.toggleBowlMode();
             } else if (GameCanvas.a(this.taiBoxX, this.taiBoxY, this.doorBoxW, this.doorBoxH)) {
@@ -776,6 +901,421 @@ extends BaseScreen {
         this.bowlOffY = 0;
         if (!this.showBowl && this.phase == TaiXiuHandler.PHASE_RESULT) {
             this.bowlOpened = true;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Form cai cau Tai Xiu cho Admin (chi hien khi server xac nhan isAdmin)
+    // ------------------------------------------------------------------
+
+    private long minEditableRound() {
+        if (!this.loaded || this.round <= 0L) {
+            return 1L;
+        }
+        return (this.phase == TaiXiuHandler.PHASE_RESULT) ? (this.round + 1L) : this.round;
+    }
+
+    private void openAdminForm() {
+        if (!this.isAdmin || !this.loaded) {
+            return;
+        }
+        this.adminFormOpen = true;
+        this.adminTargetRound = this.minEditableRound();
+        this.adminScroll = 0;
+        this.adminFocus = 0;
+        this.adminFeedback = "";
+        this.draggingBowl = false;
+        this.updateSoftkeys();
+    }
+
+    private void closeAdminForm() {
+        this.adminFormOpen = false;
+        this.adminScroll = 0;
+        this.updateSoftkeys();
+    }
+
+    private void sendAdminOp(int op) {
+        if (!this.isAdmin) {
+            return;
+        }
+        long target = this.adminTargetRound;
+        if (op != TaiXiuHandler.ADMIN_OP_CLEAR_ALL && target < this.minEditableRound()) {
+            target = this.minEditableRound();
+            this.adminTargetRound = target;
+        }
+        this.adminNonce = ++serial;
+        this.adminFeedback = "Đang gửi lệnh cài cầu...";
+        ConnectionWatchdog.game_ConnectionWatchdog_a().sendTaiXiuAdmin(
+                target,
+                this.adminNonce,
+                (byte)op,
+                (byte)this.adminDice1,
+                (byte)this.adminDice2,
+                (byte)this.adminDice3);
+    }
+
+    private int scheduledSideFor(long r) {
+        if (r == this.round && this.adminCurrentSide >= 0) {
+            return this.adminCurrentSide;
+        }
+        for (int i = 0; i < this.scheduledRounds.length; ++i) {
+            if (this.scheduledRounds[i] == r) {
+                return this.scheduledSides[i];
+            }
+        }
+        return -1;
+    }
+
+    private String scheduledDescFor(long r) {
+        for (int i = 0; i < this.scheduledRounds.length; ++i) {
+            if (this.scheduledRounds[i] == r) {
+                int side = this.scheduledSides[i];
+                int d1v = this.scheduledD1[i];
+                int d2v = this.scheduledD2[i];
+                int d3v = this.scheduledD3[i];
+                String sideName = (side == TaiXiuHandler.SIDE_TAI) ? "TÀI" : "XỈU";
+                if (d1v >= 1 && d1v <= 6 && d2v >= 1 && d2v <= 6 && d3v >= 1 && d3v <= 6) {
+                    return sideName + " (" + d1v + "-" + d2v + "-" + d3v + " = " + (d1v + d2v + d3v) + ")";
+                }
+                return sideName + " (ngẫu nhiên)";
+            }
+        }
+        if (r == this.round && this.adminCurrentForced != null && this.adminCurrentForced.length() > 0) {
+            return this.adminCurrentForced;
+        }
+        return "Ngẫu nhiên";
+    }
+
+    private String phaseShortText() {
+        if (this.phase == TaiXiuHandler.PHASE_BETTING) {
+            return this.isBetLocked() ? "Khóa cược" : "Đang cược";
+        }
+        if (this.phase == TaiXiuHandler.PHASE_ROLLING) {
+            return "Đang lắc";
+        }
+        return "Kết quả";
+    }
+
+    private void paintAdminForm(Graphics g, int w, int h, int lh) {
+        int fw = Math.min(w - 14, 340);
+        int fh = Math.min(h - 42, 330);
+        int fx = (w - fw) / 2;
+        int fy = Math.max(4, (h - 32 - fh) / 2);
+
+        g.setColor(0x162436);
+        g.fillRect(fx, fy, fw, fh);
+        g.setColor(C_BOX_SEL);
+        g.drawRect(fx, fy, fw, fh);
+        g.drawRect(fx + 1, fy + 1, fw - 2, fh - 2);
+
+        // Header
+        int hdrH = lh + 10;
+        g.setColor(0x274060);
+        g.fillRect(fx + 2, fy + 2, fw - 4, hdrH);
+        g.setColor(C_BOX_SEL);
+        g.drawLine(fx + 2, fy + 2 + hdrH, fx + fw - 3, fy + 2 + hdrH);
+
+        this.afCloseW = 24;
+        this.afCloseH = hdrH - 4;
+        this.afCloseX = fx + fw - this.afCloseW - 5;
+        this.afCloseY = fy + 4;
+        g.setColor(0xB83227);
+        g.fillRect(this.afCloseX, this.afCloseY, this.afCloseW, this.afCloseH);
+        g.setColor(0xFFFFFF);
+        g.drawRect(this.afCloseX, this.afCloseY, this.afCloseW, this.afCloseH);
+        FontRenderer.e.a(g, "X", this.afCloseX + this.afCloseW / 2, this.afCloseY + 1, 2);
+
+        FontRenderer.e.a(g, fit("CÀI CẦU TÀI XỈU (ADMIN)", fw - this.afCloseW - 16, FontRenderer.e),
+                fx + (fw - this.afCloseW) / 2, fy + 5, 2);
+
+        int pad = 8;
+        int ix = fx + pad;
+        int iw = fw - pad * 2;
+        boolean hasFeedback = this.adminFeedback != null && this.adminFeedback.length() > 0;
+        int fbH = hasFeedback ? (lh + 6) : 0;
+        this.afBodyY = fy + hdrH + 5;
+        this.afBodyH = fh - hdrH - 9 - fbH;
+        this.adminScroll = Math.max(0, Math.min(this.adminScroll, this.adminMaxScroll));
+
+        int clipX = g.getClipX();
+        int clipY = g.getClipY();
+        int clipW = g.getClipWidth();
+        int clipH = g.getClipHeight();
+        g.setClip(fx + 3, this.afBodyY, fw - 6, this.afBodyH);
+
+        int y = this.afBodyY - this.adminScroll + 2;
+
+        // 1. Thong tin phien hien tai
+        String info1 = "Hiện tại: Phiên #" + this.round + " | " + this.phaseShortText() + " (" + this.remainSec() + "s)";
+        FontRenderer.e.a(g, fit(info1, iw, FontRenderer.e), fx + fw / 2, y, 2);
+        y += lh + 2;
+        String curForcedStr = (this.adminCurrentForced != null && this.adminCurrentForced.length() > 0)
+                ? this.adminCurrentForced : "Ngẫu nhiên";
+        FontRenderer.e.a(g, fit("Cầu phiên #" + this.round + ": " + curForcedStr, iw, FontRenderer.e), fx + fw / 2, y, 2);
+        y += lh + 6;
+
+        // 2. Chon phien muon cai
+        String targetLine = "Chọn phiên cài: #" + this.adminTargetRound + " (" + this.scheduledDescFor(this.adminTargetRound) + ")";
+        g.setColor(0x22364E);
+        g.fillRect(ix, y, iw, lh + 4);
+        g.setColor(C_PANEL_BORDER);
+        g.drawRect(ix, y, iw, lh + 4);
+        FontRenderer.e.a(g, fit(targetLine, iw - 6, FontRenderer.e), fx + fw / 2, y + 2, 2);
+        y += lh + 7;
+
+        int btnH = lh + 8;
+        int smallW = 26;
+        int gap = 4;
+        int chipW = (iw - smallW * 2 - gap * 3) / 2;
+        long curEdit = this.minEditableRound();
+        long nextRound = this.round + 1L;
+
+        this.afCurBtnX = ix;
+        this.afCurBtnY = y;
+        this.afCurBtnW = chipW;
+        this.afCurBtnH = btnH;
+        drawAdminBtn(g, this.afCurBtnX, this.afCurBtnY, this.afCurBtnW, this.afCurBtnH,
+                (this.phase == TaiXiuHandler.PHASE_RESULT) ? ("#" + curEdit) : "Phiên này",
+                this.adminTargetRound == curEdit ? 0x3B7A57 : 0x314964, this.adminFocus == 2, lh);
+
+        this.afNextBtnX = this.afCurBtnX + chipW + gap;
+        this.afNextBtnY = y;
+        this.afNextBtnW = chipW;
+        this.afNextBtnH = btnH;
+        drawAdminBtn(g, this.afNextBtnX, this.afNextBtnY, this.afNextBtnW, this.afNextBtnH,
+                "Phiên sau",
+                this.adminTargetRound == nextRound && nextRound != curEdit ? 0x3B7A57 : 0x314964, this.adminFocus == 3, lh);
+
+        this.afMinusX = this.afNextBtnX + chipW + gap;
+        this.afMinusY = y;
+        this.afMinusW = smallW;
+        this.afMinusH = btnH;
+        drawAdminBtn(g, this.afMinusX, this.afMinusY, this.afMinusW, this.afMinusH, "-", 0x314964, false, lh);
+
+        this.afPlusX = this.afMinusX + smallW + gap;
+        this.afPlusY = y;
+        this.afPlusW = smallW;
+        this.afPlusH = btnH;
+        drawAdminBtn(g, this.afPlusX, this.afPlusY, this.afPlusW, this.afPlusH, "+", 0x314964, false, lh);
+        y += btnH + 7;
+
+        // 3. Nut lon: VE TAI / VE XIU
+        int bigW = (iw - 6) / 2;
+        int bigH = lh + 14;
+        int targetSide = this.scheduledSideFor(this.adminTargetRound);
+
+        this.afTaiX = ix;
+        this.afTaiY = y;
+        this.afTaiW = bigW;
+        this.afTaiH = bigH;
+        drawAdminBtn(g, this.afTaiX, this.afTaiY, this.afTaiW, this.afTaiH,
+                targetSide == TaiXiuHandler.SIDE_TAI ? "[*] VỀ TÀI" : "VỀ TÀI (11-18)",
+                0xC92A2A, this.adminFocus == 0 || targetSide == TaiXiuHandler.SIDE_TAI, lh);
+
+        this.afXiuX = ix + bigW + 6;
+        this.afXiuY = y;
+        this.afXiuW = bigW;
+        this.afXiuH = bigH;
+        drawAdminBtn(g, this.afXiuX, this.afXiuY, this.afXiuW, this.afXiuH,
+                targetSide == TaiXiuHandler.SIDE_XIU ? "[*] VỀ XỈU" : "VỀ XỈU (3-10)",
+                0x1D5B9E, this.adminFocus == 1 || targetSide == TaiXiuHandler.SIDE_XIU, lh);
+        y += bigH + 8;
+
+        // 4. Tuy chon cai chinh xac 3 xuc xac
+        int dSum = this.adminDice1 + this.adminDice2 + this.adminDice3;
+        String dSide = (dSum >= 11) ? "TÀI" : "XỈU";
+        FontRenderer.e.a(g, fit("Hoặc cài 3 xúc xắc (Tổng " + dSum + " - " + dSide + "):", iw, FontRenderer.e), fx + fw / 2, y, 2);
+        y += lh + 3;
+
+        int diceGap = 4;
+        this.afDiceBtnW = 36;
+        this.afDiceBtnH = btnH;
+        this.afSetDiceW = Math.max(70, iw - this.afDiceBtnW * 3 - diceGap * 3);
+        this.afSetDiceH = btnH;
+
+        this.afD1X = ix;
+        this.afD1Y = y;
+        drawAdminBtn(g, this.afD1X, this.afD1Y, this.afDiceBtnW, this.afDiceBtnH, "1:" + this.adminDice1, 0x3A506B, false, lh);
+
+        this.afD2X = this.afD1X + this.afDiceBtnW + diceGap;
+        this.afD2Y = y;
+        drawAdminBtn(g, this.afD2X, this.afD2Y, this.afDiceBtnW, this.afDiceBtnH, "2:" + this.adminDice2, 0x3A506B, false, lh);
+
+        this.afD3X = this.afD2X + this.afDiceBtnW + diceGap;
+        this.afD3Y = y;
+        drawAdminBtn(g, this.afD3X, this.afD3Y, this.afDiceBtnW, this.afDiceBtnH, "3:" + this.adminDice3, 0x3A506B, false, lh);
+
+        this.afSetDiceX = this.afD3X + this.afDiceBtnW + diceGap;
+        this.afSetDiceY = y;
+        drawAdminBtn(g, this.afSetDiceX, this.afSetDiceY, this.afSetDiceW, this.afSetDiceH, "Cài 3 số", 0x9C6B19, this.adminFocus == 4, lh);
+        y += btnH + 7;
+
+        // 5. Huy cau
+        this.afClearOneX = ix;
+        this.afClearOneY = y;
+        this.afClearOneW = bigW;
+        this.afClearOneH = btnH;
+        drawAdminBtn(g, this.afClearOneX, this.afClearOneY, this.afClearOneW, this.afClearOneH,
+                "Hủy #" + this.adminTargetRound, 0x555E6B, this.adminFocus == 5, lh);
+
+        this.afClearAllX = ix + bigW + 6;
+        this.afClearAllY = y;
+        this.afClearAllW = bigW;
+        this.afClearAllH = btnH;
+        drawAdminBtn(g, this.afClearAllX, this.afClearAllY, this.afClearAllW, this.afClearAllH,
+                "Hủy tất cả", 0x555E6B, this.adminFocus == 6, lh);
+        y += btnH + 7;
+
+        // 6. Danh sach phien da cai truoc
+        FontRenderer.e.a(g, fit("Các phiên đang cài (" + this.scheduledRounds.length + "):", iw, FontRenderer.e), ix, y, 0);
+        y += lh + 2;
+        if (this.scheduledRounds.length == 0) {
+            FontRenderer.e.a(g, fit("- Chưa cài phiên nào (đang random)", iw, FontRenderer.e), ix + 4, y, 0);
+            y += lh + 2;
+        } else {
+            for (int i = 0; i < this.scheduledRounds.length; ++i) {
+                long sr = this.scheduledRounds[i];
+                String lineTxt = "#" + sr + ": " + this.scheduledDescFor(sr);
+                g.setColor(sr == this.adminTargetRound ? 0x2E4B6E : 0x1D2F45);
+                g.fillRect(ix, y, iw, lh + 3);
+                FontRenderer.e.a(g, fit(lineTxt, iw - 8, FontRenderer.e), ix + 4, y + 1, 0);
+                y += lh + 4;
+            }
+        }
+
+        this.adminMaxScroll = Math.max(0, y + this.adminScroll - this.afBodyY - this.afBodyH);
+        g.setClip(clipX, clipY, clipW, clipH);
+
+        if (hasFeedback) {
+            int fbY = fy + fh - fbH - 2;
+            g.setColor(0x284361);
+            g.fillRect(fx + 4, fbY, fw - 8, fbH);
+            g.setColor(C_BOX_SEL);
+            g.drawRect(fx + 4, fbY, fw - 8, fbH);
+            FontRenderer.e.a(g, fit(this.adminFeedback, fw - 16, FontRenderer.e), fx + fw / 2, fbY + 3, 2);
+        }
+    }
+
+    private static void drawAdminBtn(Graphics g, int x, int y, int bw, int bh, String label, int bg, boolean highlight, int lh) {
+        g.setColor(bg);
+        g.fillRect(x, y, bw, bh);
+        g.setColor(highlight ? C_OWN : C_PANEL_BORDER);
+        g.drawRect(x, y, bw, bh);
+        if (highlight) {
+            g.drawRect(x + 1, y + 1, bw - 2, bh - 2);
+        }
+        int ty = y + Math.max(1, (bh - lh) / 2);
+        FontRenderer.e.a(g, fit(label, bw - 4, FontRenderer.e), x + bw / 2, ty, 2);
+    }
+
+    private void executeAdminFocus() {
+        switch (this.adminFocus) {
+            case 0:
+                this.sendAdminOp(TaiXiuHandler.ADMIN_OP_TAI);
+                break;
+            case 1:
+                this.sendAdminOp(TaiXiuHandler.ADMIN_OP_XIU);
+                break;
+            case 2:
+                this.adminTargetRound = this.minEditableRound();
+                break;
+            case 3:
+                this.adminTargetRound = this.round + 1L;
+                break;
+            case 4:
+                this.sendAdminOp(TaiXiuHandler.ADMIN_OP_DICE);
+                break;
+            case 5:
+                this.sendAdminOp(TaiXiuHandler.ADMIN_OP_CLEAR);
+                break;
+            case 6:
+                this.sendAdminOp(TaiXiuHandler.ADMIN_OP_CLEAR_ALL);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void handleAdminFormInput(int lh) {
+        if (GameCanvas.var_boolean_arr_a[2]) {
+            GameCanvas.var_boolean_arr_a[2] = false;
+            if (this.adminScroll > 0) {
+                this.adminScroll = Math.max(0, this.adminScroll - lh * 2);
+            } else {
+                this.adminFocus = (this.adminFocus + 6) % 7;
+            }
+        }
+        if (GameCanvas.var_boolean_arr_a[8]) {
+            GameCanvas.var_boolean_arr_a[8] = false;
+            if (this.adminScroll < this.adminMaxScroll) {
+                this.adminScroll = Math.min(this.adminMaxScroll, this.adminScroll + lh * 2);
+            } else {
+                this.adminFocus = (this.adminFocus + 1) % 7;
+            }
+        }
+        if (GameCanvas.var_boolean_arr_a[4]) {
+            GameCanvas.var_boolean_arr_a[4] = false;
+            this.adminFocus = (this.adminFocus + 6) % 7;
+        }
+        if (GameCanvas.var_boolean_arr_a[6]) {
+            GameCanvas.var_boolean_arr_a[6] = false;
+            this.adminFocus = (this.adminFocus + 1) % 7;
+        }
+        if (GameCanvas.var_boolean_arr_a[5]) {
+            GameCanvas.var_boolean_arr_a[5] = false;
+            this.executeAdminFocus();
+        }
+        if (GameCanvas.var_boolean_c) {
+            if (GameCanvas.a(this.afCloseX, this.afCloseY, this.afCloseW, this.afCloseH)) {
+                GameCanvas.var_boolean_c = false;
+                this.closeAdminForm();
+            } else if (GameCanvas.g >= this.afBodyY && GameCanvas.g <= this.afBodyY + this.afBodyH) {
+                if (GameCanvas.a(this.afCurBtnX, this.afCurBtnY, this.afCurBtnW, this.afCurBtnH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminFocus = 2;
+                    this.adminTargetRound = this.minEditableRound();
+                } else if (GameCanvas.a(this.afNextBtnX, this.afNextBtnY, this.afNextBtnW, this.afNextBtnH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminFocus = 3;
+                    this.adminTargetRound = this.round + 1L;
+                } else if (GameCanvas.a(this.afMinusX, this.afMinusY, this.afMinusW, this.afMinusH)) {
+                    GameCanvas.var_boolean_c = false;
+                    long minR = this.minEditableRound();
+                    this.adminTargetRound = Math.max(minR, this.adminTargetRound - 1L);
+                } else if (GameCanvas.a(this.afPlusX, this.afPlusY, this.afPlusW, this.afPlusH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminTargetRound = this.adminTargetRound + 1L;
+                } else if (GameCanvas.a(this.afTaiX, this.afTaiY, this.afTaiW, this.afTaiH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminFocus = 0;
+                    this.sendAdminOp(TaiXiuHandler.ADMIN_OP_TAI);
+                } else if (GameCanvas.a(this.afXiuX, this.afXiuY, this.afXiuW, this.afXiuH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminFocus = 1;
+                    this.sendAdminOp(TaiXiuHandler.ADMIN_OP_XIU);
+                } else if (GameCanvas.a(this.afD1X, this.afD1Y, this.afDiceBtnW, this.afDiceBtnH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminDice1 = (this.adminDice1 % 6) + 1;
+                } else if (GameCanvas.a(this.afD2X, this.afD2Y, this.afDiceBtnW, this.afDiceBtnH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminDice2 = (this.adminDice2 % 6) + 1;
+                } else if (GameCanvas.a(this.afD3X, this.afD3Y, this.afDiceBtnW, this.afDiceBtnH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminDice3 = (this.adminDice3 % 6) + 1;
+                } else if (GameCanvas.a(this.afSetDiceX, this.afSetDiceY, this.afSetDiceW, this.afSetDiceH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminFocus = 4;
+                    this.sendAdminOp(TaiXiuHandler.ADMIN_OP_DICE);
+                } else if (GameCanvas.a(this.afClearOneX, this.afClearOneY, this.afClearOneW, this.afClearOneH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminFocus = 5;
+                    this.sendAdminOp(TaiXiuHandler.ADMIN_OP_CLEAR);
+                } else if (GameCanvas.a(this.afClearAllX, this.afClearAllY, this.afClearAllW, this.afClearAllH)) {
+                    GameCanvas.var_boolean_c = false;
+                    this.adminFocus = 6;
+                    this.sendAdminOp(TaiXiuHandler.ADMIN_OP_CLEAR_ALL);
+                }
+            }
         }
     }
 
@@ -859,6 +1399,18 @@ extends BaseScreen {
     private final class BetCancel implements IActionListener {
         public final void a() {
             GameCanvas.d();
+        }
+    }
+
+    private final class CmdAdminSelect implements IActionListener {
+        public final void a() {
+            TaiXiuScreen.this.executeAdminFocus();
+        }
+    }
+
+    private final class CmdAdminClose implements IActionListener {
+        public final void a() {
+            TaiXiuScreen.this.closeAdminForm();
         }
     }
 }

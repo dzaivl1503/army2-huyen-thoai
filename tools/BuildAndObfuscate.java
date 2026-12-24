@@ -233,8 +233,10 @@ public class BuildAndObfuscate {
                     continue;
                 }
                 String relPath = baseDir.toPath().relativize(f.toPath()).toString().replace('\\', '/');
-                if (isResource && relPath.equals("META-INF/MANIFEST.MF")) {
-                    continue; // already added first
+                if (isResource && (relPath.equals("META-INF/MANIFEST.MF")
+                        || relPath.equals("agent.txt")
+                        || relPath.equals("provider.txt"))) {
+                    continue; // manifest da ghi dau tien; agent.txt & provider.txt da ma hoa trong r.dat
                 }
                 ZipEntry entry = new ZipEntry(relPath);
                 zos.putNextEntry(entry);

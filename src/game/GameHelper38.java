@@ -1,16 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.microedition.io.Connector
- *  javax.microedition.io.SocketConnection
- */
 package game;
 
-import game.ConnectRetryTask;
-import game.GameHelper15;
-import game.Message;
-import game.MessageHandler;
 import javax.microedition.io.Connector;
 import javax.microedition.io.SocketConnection;
 
@@ -28,39 +17,77 @@ implements Runnable {
 
     public final void run() {
         MessageHandler.d = false;
-        new StringBuffer("Connect: ").append(this.var_java_lang_String_lll1ll1l1).append(":").append(this.var_int_lll1ll1l1);
-        new Thread(new ConnectRetryTask(this)).start();
         this.a.b = true;
-        Thread.currentThread().setPriority(1);
         this.a.var_boolean_a = true;
+        this.a.connState.setState(ArmyConnectionState.CONNECTING_TRANSPORT);
+        new Thread(new ConnectRetryTask(this)).start();
+        Thread.currentThread().setPriority(1);
+
         try {
-            int n = this.var_int_lll1ll1l1;
-            String string = this.var_java_lang_String_lll1ll1l1;
-            MessageHandler.a(this.a, (SocketConnection)Connector.open((String)("socket://" + string + ":" + n)));
-            MessageHandler.a(this.a, MessageHandler.javax_microedition_io_SocketConnection_a(this.a).openDataOutputStream());
-            this.a.var_java_io_DataInputStream_a = MessageHandler.javax_microedition_io_SocketConnection_a(this.a).openDataInputStream();
+            int port = this.var_int_lll1ll1l1;
+            String host = this.var_java_lang_String_lll1ll1l1;
+            SocketConnection sc = (SocketConnection) Connector.open("socket://" + host + ":" + port);
+            MessageHandler.a(this.a, sc);
+            MessageHandler.a(this.a, sc.openDataOutputStream());
+            this.a.var_java_io_DataInputStream_a = sc.openDataInputStream();
+
+            // Neu cau hinh dung WebSocket: gui HTTP Upgrade GET /g truoc khi bat tay
+            boolean ws = (ArmySecurityConfig.transportMode == ArmySecurityConfig.TRANSPORT_WEBSOCKET);
+            if (ws) {
+                this.a.connState.setState(ArmyConnectionState.UPGRADING_WEBSOCKET);
+                try {
+                    ArmyWebSocketTransport.performClientUpgrade(
+                            this.a.var_java_io_DataInputStream_a,
+                            MessageHandler.getOut(this.a),
+                            host, port, ArmySecurityConfig.getWsPath());
+                    this.a.useWebSocket = true;
+                } catch (Exception wsEx) {
+                    this.a.failConnection(ArmyConnectionState.ERR_WS_UPGRADE, "WS upgrade failed");
+                    return;
+                }
+            } else {
+                this.a.useWebSocket = false;
+            }
+
             new Thread(MessageHandler.game_GameHelper46_a(this.a)).start();
             this.a.var_java_lang_Thread_a = new Thread(new GameHelper15(this.a));
             this.a.var_java_lang_Thread_a.start();
-            MessageHandler.a(this.a, new Message(-27));
-            this.a.b = false;
-            this.a.var_game_INetworkCallback_a.c();
-            return;
-        }
-        catch (Exception exception) {
-            try {
-                Thread.sleep(500L);
-            }
-            catch (InterruptedException interruptedException) {}
-            if (!MessageHandler.d) {
-                new StringBuffer("cannot connect to ").append(this.var_java_lang_String_lll1ll1l1).append(":").append(this.var_int_lll1ll1l1);
-                if (this.a.var_game_INetworkCallback_a != null) {
-                    this.a.void_a();
-                    this.a.var_game_INetworkCallback_a.a();
+
+            // Gui goi bat tay bao mat chua XOR: CMD -40 ("<channel>|<modVersion>")
+            this.a.connState.setState(ArmyConnectionState.WAITING_HANDSHAKE);
+            Message hs = new Message(ArmySecurityConfig.CMD_HANDSHAKE_V2);
+            hs.java_io_DataOutputStream_a().writeUTF(
+                    ArmySecurityConfig.getChannelName() + "|" + ArmySecurityConfig.MOD_VERSION);
+            MessageHandler.a(this.a, hs);
+
+            // Watchdog timeout bat tay 6 giay (Phan C3 & F)
+            final MessageHandler mhRef = this.a;
+            new Thread(new Runnable() {
+                public final void run() {
+                    try {
+                        Thread.sleep(ArmySecurityConfig.HANDSHAKE_TIMEOUT_MS);
+                    } catch (InterruptedException ignored) {
+                    }
+                    if (mhRef.var_boolean_a && !mhRef.c
+                            && mhRef.connState.getState() == ArmyConnectionState.WAITING_HANDSHAKE) {
+                        MessageHandler.d = true;
+                        mhRef.failConnection(ArmyConnectionState.ERR_HANDSHAKE_TIMEOUT, "Handshake timeout 6s");
+                    }
                 }
+            }).start();
+
+            this.a.b = false;
+            if (this.a.var_game_INetworkCallback_a != null) {
+                this.a.var_game_INetworkCallback_a.c();
             }
-            return;
+        } catch (Exception exception) {
+            try {
+                Thread.sleep(300L);
+            } catch (InterruptedException ignored) {
+            }
+            if (!MessageHandler.d) {
+                this.a.failConnection(ArmyConnectionState.ERR_CONNECT_HOST, "Connect failed");
+            }
         }
     }
 }
-

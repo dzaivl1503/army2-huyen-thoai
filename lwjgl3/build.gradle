@@ -158,7 +158,11 @@ tasks.register('buildPcJarObf', Jar) {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
   from { zipTree(appProtectedJarFile.get().asFile) }
-  from sourceSets.main.output.resourcesDir
+  from(sourceSets.main.output.resourcesDir) {
+    exclude('agent.txt', 'provider.txt', 'icon.png', 'controlTab.png', 'menu.png',
+        'pb1.png', 'pb2.png', 'pb3.png', 'pb4.png', 'pb5.png', 'pb6.png', 'tab.png',
+        'gui/**', 'skin/**', 'rms/**', 'META-INF/**')
+  }
   from {
     def coreBuildPath = project(':core').buildDir.absolutePath
     configurations.runtimeClasspath.files.findAll { File f ->

@@ -52,16 +52,24 @@ implements INetworkCallback {
  }
  return;
  }
- case -98: {
-                            BauCuaHandler.handleMessage((Message)object);
-                            return;
-                        }
                         case LuckyWheelHandler.CMD_WHEEL: {
                             LuckyWheelHandler.handleMessage((Message)object);
                             return;
                         }
                         case TaiXiuHandler.CMD_TAI_XIU: {
                             TaiXiuHandler.handleMessage((Message)object);
+                            return;
+                        }
+                        case PhomHandler.CMD_PHOM: {
+                            PhomHandler.handleMessage((Message)object);
+                            return;
+                        }
+                        case LiengHandler.CMD_LIENG: {
+                            LiengHandler.handleMessage((Message)object);
+                            return;
+                        }
+                        case ServerUiHandler.CMD_SERVER_UI: {
+                            ServerUiHandler.handleMessage((Message)object);
                             return;
                         }
                         case TownLobbyHandler.CMD_TOWN: {
@@ -123,7 +131,7 @@ implements INetworkCallback {
                             byte auraLevel = dis.readByte();
                             AuraData.put(targetInfo.var_int_a, targetInfo.var_byte_a, auraTier, auraLevel);
                             for (int i = 0; i < 5; ++i) {
-                                targetInfo.var_short_arr_a[i] = dis.readShort();
+                                targetInfo.var_short_arr_a[i] = dis.readInt();
                             }
                             for (int i = 0; i < 5; ++i) {
                                 targetInfo.var_short_arr_arr_a[targetInfo.var_byte_a][i] = dis.readShort();
@@ -852,7 +860,6 @@ implements INetworkCallback {
                         }
                         case 8: {
                             PlayerAccountInfo string20;
-                            boolean isBauCua = false;
                             Vector<PlayerAccountInfo> vector = new Vector<PlayerAccountInfo>();
                             int n = ((Message)object).java_io_DataInputStream_a().readInt();
                             int n9 = ((Message)object).java_io_DataInputStream_a().readInt();
@@ -881,26 +888,16 @@ implements INetworkCallback {
                                         string20.b();
                                     }
                                     string20.var_boolean_b = ((Message)object).java_io_DataInputStream_a().readBoolean();
-                                    isBauCua = ((Message)object).java_io_DataInputStream_a().readBoolean();
                                 }
                                 vector.addElement(string20);
                                 System.out.println("[ca] PLAYER SIZE===========" + vector.size());
                             }
                             GameCanvas.d();
                             BattleScreen.var_boolean_f = false;
-                            if (isBauCua) {
-                                ZoneScreen zoneScreen = new ZoneScreen();
-                                BoardScreen.var_game_BoardScreen_a = zoneScreen;
-                                ZoneScreen.instance = zoneScreen;
-                                GameCanvas.var_game_ZoneScreen_a = zoneScreen;
-                                zoneScreen.a(n, n9, vector);
-                                zoneScreen.updateCommands();
-                            } else {
-                                if (BoardScreen.var_game_BoardScreen_a == null || (BoardScreen.var_game_BoardScreen_a instanceof ZoneScreen)) {
-                                    BoardScreen.var_game_BoardScreen_a = new BoardScreen();
-                                }
-                                BoardScreen.var_game_BoardScreen_a.a(n, n9, vector);
+                            if (BoardScreen.var_game_BoardScreen_a == null) {
+                                BoardScreen.var_game_BoardScreen_a = new BoardScreen();
                             }
+                            BoardScreen.var_game_BoardScreen_a.a(n, n9, vector);
                             for (int i = 0; i < vector.size(); ++i) {
                                 string20 = (PlayerAccountInfo)vector.elementAt(i);
                                 if (string20.var_int_a != n) continue;
@@ -1903,7 +1900,7 @@ implements INetworkCallback {
                             }
                         }
                         case 97: {
-                            short object14;
+                            int object14;
                             int n = ((Message)object).java_io_DataInputStream_a().readInt();
                             TerrainMidlet.myInfo.var_long_a = ((Message)object).java_io_DataInputStream_a().readLong();
                             TerrainMidlet.myInfo.var_long_b = ((Message)object).java_io_DataInputStream_a().readLong();
@@ -1923,7 +1920,7 @@ implements INetworkCallback {
                             if (by != 1) break;
                             short s8 = ((Message)object).java_io_DataInputStream_a().readShort();
                             by = ((Message)object).java_io_DataInputStream_a().readByte();
-                            TerrainMidlet.myInfo.var_short_a = object14 = ((Message)object).java_io_DataInputStream_a().readShort();
+                            TerrainMidlet.myInfo.var_short_a = object14 = ((Message)object).java_io_DataInputStream_a().readInt();
                             System.out.println(new StringBuffer("[ca] currLevel= ").append(s8).append(" currPoint= ").append(object14));
                             TerrainMidlet.myInfo.var_int_b = s8;
                             TerrainMidlet.myInfo.var_int_c = by;
@@ -1935,9 +1932,9 @@ implements INetworkCallback {
                             TerrainMidlet.myInfo.var_int_c = ((Message)object).java_io_DataInputStream_a().readByte();
                             TerrainMidlet.myInfo.f();
                             System.out.println(new StringBuffer("[ca] level=").append(TerrainMidlet.myInfo.var_int_b));
-                            TerrainMidlet.myInfo.var_short_a = ((Message)object).java_io_DataInputStream_a().readShort();
+                            TerrainMidlet.myInfo.var_short_a = ((Message)object).java_io_DataInputStream_a().readInt();
                             for (int i = 0; i < 5; ++i) {
-                                TerrainMidlet.myInfo.var_short_arr_a[i] = ((Message)object).java_io_DataInputStream_a().readShort();
+                                TerrainMidlet.myInfo.var_short_arr_a[i] = ((Message)object).java_io_DataInputStream_a().readInt();
                                 System.out.println(new StringBuffer("[ca] my ability= ").append(TerrainMidlet.myInfo.var_short_arr_a[i]));
                             }
                             TerrainMidlet.myInfo.var_long_a = ((Message)object).java_io_DataInputStream_a().readLong();
@@ -2483,11 +2480,11 @@ implements INetworkCallback {
                         case 125: {
                             byte sub = ((Message)object).java_io_DataInputStream_a().readByte();
                             if (sub == 0) {
-                                int n = ((Message)object).java_io_DataInputStream_a().readByte();
+                                int n = ((Message)object).java_io_DataInputStream_a().readByte() & 0xFF;
                                 Vector matList = new Vector();
                                 for (int i = 0; i < n; ++i) {
                                     short s = ((Message)object).java_io_DataInputStream_a().readShort();
-                                    short s10 = ((Message)object).java_io_DataInputStream_a().readShort();
+                                    int s10 = ((Message)object).java_io_DataInputStream_a().readInt();
                                     String string = ((Message)object).java_io_DataInputStream_a().readUTF();
                                     String string8 = ((Message)object).java_io_DataInputStream_a().readUTF();
                                     ItemTemplate by = new ItemTemplate();
@@ -2503,9 +2500,9 @@ implements INetworkCallback {
                                     matList.addElement(by);
                                     EquipScreen.a(by);
                                 }
-                                if (((Message)object).java_io_DataInputStream_a().available() >= n * 2) {
+                                if (((Message)object).java_io_DataInputStream_a().available() >= n * 4) {
                                     for (int i = 0; i < n; ++i) {
-                                        short lq = ((Message)object).java_io_DataInputStream_a().readShort();
+                                        int lq = ((Message)object).java_io_DataInputStream_a().readInt();
                                         ItemTemplate it = (ItemTemplate) matList.elementAt(i);
                                         it.lockedQty = lq;
                                         it.isLocked = (it.var_int_b > 0 && lq >= it.var_int_b);
@@ -2519,8 +2516,8 @@ implements INetworkCallback {
                                 int n = ((Message)object).java_io_DataInputStream_a().readByte() & 0xFF;
                                 for (int i = 0; i < n; ++i) {
                                     short sid = ((Message)object).java_io_DataInputStream_a().readShort();
-                                    short qty = ((Message)object).java_io_DataInputStream_a().readShort();
-                                    short lq = ((Message)object).java_io_DataInputStream_a().readShort();
+                                    int qty = ((Message)object).java_io_DataInputStream_a().readInt();
+                                    int lq = ((Message)object).java_io_DataInputStream_a().readInt();
                                     if (EquipScreen.var_java_util_Vector_a != null) {
                                         for (int k = 0; k < EquipScreen.var_java_util_Vector_a.size(); ++k) {
                                             ItemTemplate cur = (ItemTemplate) EquipScreen.var_java_util_Vector_a.elementAt(k);

@@ -30,6 +30,10 @@ android {
     }
   }
 
+  aaptOptions {
+    ignoreAssetsPattern "!.svn:!.git:!*~:rms:agent.txt:provider.txt:icon.png:controlTab.png:menu.png:pb1.png:pb2.png:pb3.png:pb4.png:pb5.png:pb6.png:tab.png:gui:skin"
+  }
+
   buildTypes {
     release {
       minifyEnabled true

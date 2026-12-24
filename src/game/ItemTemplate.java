@@ -40,7 +40,7 @@ public final class ItemTemplate {
     public int var_int_b = 1;
     public int var_int_c = 1;
     public boolean var_boolean_b = false;
-    public short[] var_short_arr_c = new short[5];
+    public int[] var_short_arr_c = new int[5];
     public int[] var_int_arr_a = new int[5];
     public int[] var_int_arr_b = new int[5];
     private int[] Il11lIlI1I = new int[5];
@@ -147,11 +147,11 @@ public final class ItemTemplate {
 
     public final void void_a() {
         for (int i = 0; i < 5; ++i) {
-            this.var_short_arr_c[i] = 0;
-            short[] sArray = this.var_short_arr_c;
-            this.var_short_arr_c[i] = (short)(sArray[i] + this.var_int_arr_a[i]);
-            sArray = this.var_short_arr_c;
-            this.var_short_arr_c[i] = (short)(sArray[i] + TerrainMidlet.myInfo.var_short_arr_b[i] * this.var_int_arr_b[i] / 100);
+            long bonus = (long) this.var_int_arr_a[i]
+                    + (long) TerrainMidlet.myInfo.var_short_arr_b[i] * (long) this.var_int_arr_b[i] / 100L;
+            if (bonus > 2147483647L) bonus = 2147483647L;
+            if (bonus < -2147483648L) bonus = -2147483648L;
+            this.var_short_arr_c[i] = (int) bonus;
         }
     }
 
@@ -181,15 +181,15 @@ public final class ItemTemplate {
         int n3 = 0;
         int n4 = 0;
         for (n = 0; n < nArray.length; ++n) {
-            short[] sArray;
-            this.var_short_arr_c[n2] = 0;
             if (n % 2 == 0) {
-                sArray = this.var_short_arr_c;
-                this.var_short_arr_c[n2] = (short)(sArray[n2] + nArray[n]);
+                this.var_short_arr_c[n2] = nArray[n];
                 continue;
             }
-            sArray = this.var_short_arr_c;
-            this.var_short_arr_c[n2] = (short)(sArray[n2] + TerrainMidlet.myInfo.var_short_arr_b[n2] * nArray[n] / 100);
+            long pctAdd = (long) TerrainMidlet.myInfo.var_short_arr_b[n2] * (long) nArray[n] / 100L;
+            long sum = (long) this.var_short_arr_c[n2] + pctAdd;
+            if (sum > 2147483647L) sum = 2147483647L;
+            if (sum < -2147483648L) sum = -2147483648L;
+            this.var_short_arr_c[n2] = (int) sum;
             ++n2;
         }
         for (n = 0; n < nArray.length; ++n) {

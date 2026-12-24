@@ -143,16 +143,16 @@ public final class PetHandler {
                     sum.teamFlat = in.readInt();
                     sum.teamPct = in.readShort();
 
-                    int boxShards = in.readUnsignedShort();
+                    int boxShards = in.readInt();
                     int boxNeed = in.readUnsignedShort();
-                    int boxCnt = in.readUnsignedShort();
+                    int boxCnt = in.readInt();
                     int eqShardLen = in.readUnsignedByte();
                     int[] eqShards = new int[eqShardLen];
                     for (int i = 0; i < eqShardLen; ++i) {
-                        eqShards[i] = in.readUnsignedShort();
+                        eqShards[i] = in.readInt();
                     }
-                    int upStoneCnt = in.readUnsignedShort();
-                    int evoStoneCnt = in.readUnsignedShort();
+                    int upStoneCnt = in.readInt();
+                    int evoStoneCnt = in.readInt();
 
                     PetData.petCatalog = petCat;
                     PetData.equipCatalog = eqCat;

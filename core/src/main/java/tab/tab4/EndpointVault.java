@@ -7,18 +7,18 @@ package tab.tab4;
 public final class EndpointVault {
 
     private static final byte[] ENC_HOST = {
-        -99, -111, 31, -15, 37, -12, 89, 83, -37, 86, -66, -68
+        -52, 114, -116, -78, -26, 52, 47, -47, -108, 20, 84, 16
     };
     private static final byte[] ENC_SV_URL = {
-        19, -84, 42, 70, 2, 40, -12, -98, -60, -37, 51, -88, 110, -35, 119,
-        18, -125, 120, -106, 37, 110, 117, 109, 94, 124, 100
+        -9, -7, -47, -63, -100, -115, -23, 1, -69, 116, 62, 127, -44, 109, -18,
+        -37, -126, -23, 21, -8, -18, 61, -117, -22, -49, 77
     };
 
-    private static final int SEED_HOST = 0x5A3C91E7;
-    private static final int SEED_SV_URL = 0x3D8F4B21;
-    private static final int PORT_A = 0x4C91A32F;
-    private static final int PORT_B = 0x53AA6B21;
-    private static final int PORT_C = 0x1F3B7D55;
+    private static final int SEED_HOST = 0x079BF905;
+    private static final int SEED_SV_URL = 0x77DE8761;
+    private static final int PORT_A = 0x6A06D737;
+    private static final int PORT_B = 0x535004AD;
+    private static final int PORT_C = 0x395688E1;
 
     private static volatile String cachedHost = null;
     private static volatile String cachedSvUrl = null;
@@ -26,11 +26,11 @@ public final class EndpointVault {
     private EndpointVault() {
     }
 
-    // Che do test local: bat LOCAL_TEST = true de ket noi 127.0.0.1:14444
+    // Che do test local: bat LOCAL_TEST = true de ket noi 127.0.0.1:19129
     // Doi thanh false khi build ban production dung IP/Port goc ben duoi.
     private static final boolean LOCAL_TEST = false;
     private static final String LOCAL_HOST = "127.0.0.1";
-    private static final int LOCAL_PORT = 14444;
+    private static final int LOCAL_PORT = 19129;
 
     public static String getHost() {
         if (LOCAL_TEST) {

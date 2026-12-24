@@ -17,6 +17,10 @@ public class TextureService {
 
     public Texture getImageFromPath(String path) {
         try {
+            byte[] packed = Main.getEncryptedAssetBytes(path);
+            if (packed != null && packed.length > 0) {
+                return createTextureSafely(packed, 0, packed.length);
+            }
             if (path.startsWith("/")) {
                 path = path.substring(1);
             }

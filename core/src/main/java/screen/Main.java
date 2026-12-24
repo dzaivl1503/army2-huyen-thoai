@@ -6,6 +6,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
@@ -39,6 +41,8 @@ public class Main extends Game {
     public Viewport viewport;
     public LibGDXFloatingButton floatingButton;
     public static Thread renderThread;
+    /** Archive tai nguyen ma hoa /r.dat dung chung cho moi tab & LibGDX UI (PC/Android/iOS). */
+    private static tab.tab1.ArmyArchiveLoader coreArchive;
     /** Vung an toan phia tren (tai thon / Dynamic Island), quy ve don vi ao cua game. */
     private static int safeTopInset = 0;
 
@@ -117,6 +121,7 @@ public class Main extends Game {
         this.camera.update();
 
         MapKey.load();
+        initEncryptedArchive();
         try {
             floatingButton = new LibGDXFloatingButton(WIDTH - 50, 30.0f, camera);
         } catch (Throwable ignored) {
@@ -125,15 +130,95 @@ public class Main extends Game {
         ScreenManager.instance.switchToTab(0);
     }
 
+    private static void initEncryptedArchive() {
+        byte[] raw = null;
+        try {
+            if (Gdx.files != null && Gdx.files.internal("r.dat").exists()) {
+                raw = Gdx.files.internal("r.dat").readBytes();
+            } else if (Gdx.files != null && Gdx.files.classpath("r.dat").exists()) {
+                raw = Gdx.files.classpath("r.dat").readBytes();
+            }
+        } catch (Throwable ignored) {
+        }
+        if (raw == null) {
+            try (InputStream is = Main.class.getResourceAsStream("/r.dat")) {
+                if (is != null) {
+                    java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[4096];
+                    int r;
+                    while ((r = is.read(buf)) > 0) baos.write(buf, 0, r);
+                    raw = baos.toByteArray();
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        if (raw != null && raw.length > 0) {
+            coreArchive = tab.tab1.ArmyArchiveLoader.initFromBytes(raw);
+            tab.tab2.ArmyArchiveLoader.initFromBytes(raw);
+            tab.tab3.ArmyArchiveLoader.initFromBytes(raw);
+            tab.tab4.ArmyArchiveLoader.initFromBytes(raw);
+            tab.tab5.ArmyArchiveLoader.initFromBytes(raw);
+            tab.tab6.ArmyArchiveLoader.initFromBytes(raw);
+        } else {
+            coreArchive = tab.tab1.ArmyArchiveLoader.getDefault();
+        }
+    }
+
+    public static byte[] getEncryptedAssetBytes(String path) {
+        if (path == null || path.isEmpty()) return null;
+        tab.tab1.ArmyArchiveLoader arc = coreArchive;
+        if (arc == null) {
+            arc = tab.tab1.ArmyArchiveLoader.getDefault();
+            coreArchive = arc;
+        }
+        if (arc != null && arc.isValid()) {
+            return arc.loadResourceBytes(path);
+        }
+        return null;
+    }
+
+    public static Texture loadTextureFromArchiveOrFiles(String path) {
+        if (path == null || path.isEmpty()) return null;
+        try {
+            byte[] data = getEncryptedAssetBytes(path);
+            if (data != null && data.length > 0) {
+                Pixmap pm = new Pixmap(data, 0, data.length);
+                Texture tex = new Texture(pm);
+                pm.dispose();
+                return tex;
+            }
+        } catch (Throwable ignored) {
+        }
+        String clean = path.startsWith("/") ? path.substring(1) : path;
+        try {
+            if (Gdx.files != null && Gdx.files.internal(clean).exists()) {
+                return new Texture(Gdx.files.internal(clean));
+            }
+            if (Gdx.files != null && Gdx.files.classpath(clean).exists()) {
+                return new Texture(Gdx.files.classpath(clean));
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
     public InputStream getResourceAsStream(String path) {
+        if (path == null) return null;
+        tab.tab1.ArmyArchiveLoader arc = coreArchive;
+        if (arc != null && arc.isValid()) {
+            InputStream packed = arc.openResourceStream(path);
+            if (packed != null) {
+                return packed;
+            }
+        }
         if (path.startsWith("/")) {
             path = path.substring(1);
         }
         try {
-            if (Gdx.files.internal(path).exists()) {
+            if (Gdx.files != null && Gdx.files.internal(path).exists()) {
                 return Gdx.files.internal(path).read();
             }
-            if (Gdx.files.classpath(path).exists()) {
+            if (Gdx.files != null && Gdx.files.classpath(path).exists()) {
                 return Gdx.files.classpath(path).read();
             }
         } catch (Exception ignored) {

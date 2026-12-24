@@ -31,7 +31,7 @@ public final class TownMapView {
     private static final int MAX_NPC_SPRITES = 22;
     private static final int MAX_ASSET_COUNT = ENV_ASSET_COUNT + MAX_NPC_SPRITES;
     private static final int ASSET_RAIN_ID = 9;
-    private static final int ASSET_XOR_SALT = 0x6A09E667;
+    private static final int ASSET_XOR_SALT = 0xBA17906D;
     private static final long ASSET_RETRY_MS = 4500L;
     private static final Object ASSET_LOCK = new Object();
     private static int loadedPackHash;
@@ -2176,6 +2176,8 @@ public final class TownMapView {
             if (menu != null) menu.actionLuckyWheel();
         } else if ("tai_xiu".equals(action)) {
             if (menu != null) menu.actionTaiXiu();
+        } else if ("phom".equals(action)) {
+            if (menu != null) menu.actionPhom();
         } else if ("my_clan".equals(action)) {
             if (menu != null) menu.actionMyClan();
         } else if ("top_clan".equals(action)) {
