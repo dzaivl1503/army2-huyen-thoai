@@ -7,15 +7,15 @@ package tab.tab5;
 public final class EndpointVault {
 
     private static final byte[] ENC_HOST = {
-        -52, 114, -116, -78, -26, 52, 47, -47, -108, 20, 84, 16
+        -47, 121, -37, -86, 58, 6, 100, 120, -96, -86, -59, -78
     };
     private static final byte[] ENC_SV_URL = {
-        -9, -7, -47, -63, -100, -115, -23, 1, -69, 116, 62, 127, -44, 109, -18,
-        -37, -126, -23, 21, -8, -18, 61, -117, -22, -49, 77
+        118, -21, 28, 60, -100, -63, -80, -109, -35, -37, 86, -99, 92, 94, 61,
+        -91, 101, -70, 113, -109, 66, -72, 100, 55, 13, 43
     };
 
-    private static final int SEED_HOST = 0x079BF905;
-    private static final int SEED_SV_URL = 0x77DE8761;
+    private static final int SEED_HOST = 0x5521E84F;
+    private static final int SEED_SV_URL = 0xF7DF2BC4;
     private static final int PORT_A = 0x6A06D737;
     private static final int PORT_B = 0x535004AD;
     private static final int PORT_C = 0x395688E1;
