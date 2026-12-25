@@ -7,3 +7,6 @@ def hasAndroidSdk = System.getenv("ANDROID_HOME") != null || System.getenv("ANDR
 if (hasAndroidSdk) {
   include 'android'
 }
+if (new File(rootDir, "teavm").exists()) {
+  include 'teavm'
+}

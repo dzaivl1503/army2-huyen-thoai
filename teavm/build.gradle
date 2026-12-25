@@ -1,0 +1,63 @@
+plugins {
+  id 'java-library'
+}
+
+java {
+  sourceCompatibility = JavaVersion.VERSION_11
+  targetCompatibility = JavaVersion.VERSION_11
+}
+
+def filteredCoreDir = layout.buildDirectory.dir('filtered-core-src')
+
+tasks.register('syncWebCoreSources', Sync) {
+  from('../core/src/main/java') {
+    exclude '**/tool/**'
+    exclude 'tab/tab2/**'
+    exclude 'tab/tab3/**'
+    exclude 'tab/tab4/**'
+    exclude 'tab/tab5/**'
+    exclude 'tab/tab6/**'
+    exclude 'javax/microedition/io/Connector.java'
+    exclude 'javax/microedition/io/SocketConnection.java'
+    exclude 'javax/microedition/io/HttpConnection.java'
+    exclude 'javax/microedition/midlet/MIDlet.java'
+    exclude 'tab/tab1/ThreadWatchdog.java'
+    exclude 'tab/tab1/ArmyTab.java'
+    exclude 'lib/NativeHttpClient.java'
+    exclude 'screen/ScreenManager.java'
+    exclude 'screen/Main.java'
+  }
+  into filteredCoreDir
+}
+
+sourceSets {
+  main {
+    java {
+      srcDirs = ['src/main/java', filteredCoreDir]
+    }
+    resources {
+      srcDirs = ['src/main/resources']
+    }
+  }
+}
+
+tasks.named('compileJava') {
+  dependsOn tasks.named('syncWebCoreSources')
+}
+
+dependencies {
+  implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+  implementation "com.github.xpenatan.gdx-teavm:backend-teavm:1.4.0"
+  implementation "org.teavm:teavm-jso-apis:0.13.0"
+  implementation "org.teavm:teavm-tooling:0.13.0"
+}
+
+tasks.register('buildWeb', JavaExec) {
+  group = 'web'
+  description = 'Compile Army2Promax Web client (LibGDX TeaVM) to teavm/build/dist/webapp'
+  dependsOn classes
+  mainClass = 'web.TeaVMBuilder'
+  classpath = sourceSets.main.runtimeClasspath
+  workingDir = projectDir
+  jvmArgs '-Xmx1536m'
+}
