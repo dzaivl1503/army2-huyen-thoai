@@ -2224,6 +2224,8 @@ public final class TownMapView {
             PetConvertScreen.openFromBlacksmith(menu);
         } else if ("blacksmith_craft".equals(action)) {
             FormulaCraftScreen.openFromBlacksmith(menu);
+        } else if ("battle_pass".equals(action) || "phuc_loi".equals(action)) {
+            ServerUiScreen.requestOpen(menu, "battle_pass");
         } else if ("notice".equals(action)) {
             if (param.length() > 0) {
                 GameCanvas.void_a(param);
