@@ -22,7 +22,7 @@ extends BaseScreen {
 
     public final void b_() {
         this.var_java_util_Vector_lII1lI1Ill11.removeAllElements();
-        this.var_java_util_Vector_lII1lI1Ill11.addElement(new SettingSpeedItem(this, "T\u1ed1c \u0111\u1ed9 game", GameCanvas.l, 15));
+        this.var_java_util_Vector_lII1lI1Ill11.addElement(new SettingSpeedItem(this, GameCanvas.serverSpeedLocked ? "T\u1ed1c \u0111\u1ed9 (Server)" : "T\u1ed1c \u0111\u1ed9 game", GameCanvas.l, 15));
         this.var_java_util_Vector_lII1lI1Ill11.addElement(new SettingSoundItem(this, StringUtils.cx(), DataUtils.int_a("sound") / 10, 10));
         this.var_java_util_Vector_lII1lI1Ill11.addElement(new SettingVibrateItem(this, StringUtils.cw(), DataUtils.int_a("vibrate"), 10));
         byte by = BattleScreen.var_byte_a;
@@ -58,6 +58,10 @@ extends BaseScreen {
         }
         for (int i = 0; i < this.var_java_util_Vector_lII1lI1Ill11.size(); ++i) {
             SettingItem settingItem = (SettingItem)this.var_java_util_Vector_lII1lI1Ill11.elementAt(i);
+            if (settingItem instanceof SettingSpeedItem) {
+                ((SettingSpeedItem)settingItem).a = GameCanvas.l;
+                settingItem.a = GameCanvas.serverSpeedLocked ? "T\u1ed1c \u0111\u1ed9 (Server)" : "T\u1ed1c \u0111\u1ed9 game";
+            }
             settingItem.a(graphics, n, n2 + i * 35);
         }
         super.a(graphics);
@@ -78,11 +82,19 @@ extends BaseScreen {
         } else if (GameCanvas.var_boolean_arr_a[4]) {
             GameCanvas.var_boolean_arr_a[4] = false;
             SettingItem settingItem = (SettingItem)this.var_java_util_Vector_lII1lI1Ill11.elementAt(this.var_int_lII1lI1Ill11);
-            bl = settingItem.a(-1);
+            if (GameCanvas.serverSpeedLocked && settingItem instanceof SettingSpeedItem) {
+                GameCanvas.void_a("T\u1ed1c \u0111\u1ed9 game (" + GameCanvas.serverSpeedLevel + ") \u0111ang \u0111\u1ed3ng b\u1ed9 t\u1eeb Server!");
+            } else {
+                bl = settingItem.a(-1);
+            }
         } else if (GameCanvas.var_boolean_arr_a[6]) {
             GameCanvas.var_boolean_arr_a[6] = false;
             SettingItem settingItem = (SettingItem)this.var_java_util_Vector_lII1lI1Ill11.elementAt(this.var_int_lII1lI1Ill11);
-            bl = settingItem.a(1);
+            if (GameCanvas.serverSpeedLocked && settingItem instanceof SettingSpeedItem) {
+                GameCanvas.void_a("T\u1ed1c \u0111\u1ed9 game (" + GameCanvas.serverSpeedLevel + ") \u0111ang \u0111\u1ed3ng b\u1ed9 t\u1eeb Server!");
+            } else {
+                bl = settingItem.a(1);
+            }
         }
         if (bl) {
             SettingItem settingItem = (SettingItem)this.var_java_util_Vector_lII1lI1Ill11.elementAt(this.var_int_lII1lI1Ill11);
@@ -95,6 +107,16 @@ extends BaseScreen {
             for (int i = 0; i < this.var_java_util_Vector_lII1lI1Ill11.size(); ++i) {
                 int n3 = n2 + i * 35;
                 SettingItem settingItem = (SettingItem)this.var_java_util_Vector_lII1lI1Ill11.elementAt(i);
+                if (GameCanvas.serverSpeedLocked && settingItem instanceof SettingSpeedItem) {
+                    if (settingItem.a(GameCanvas.f, GameCanvas.g, n, n3)) {
+                        ((SettingSpeedItem)settingItem).a = GameCanvas.l;
+                        GameCanvas.void_a("T\u1ed1c \u0111\u1ed9 game (" + GameCanvas.serverSpeedLevel + ") \u0111ang \u0111\u1ed3ng b\u1ed9 t\u1eeb Server!");
+                        this.var_int_lII1lI1Ill11 = i;
+                        BaseScreen.m();
+                        break;
+                    }
+                    continue;
+                }
                 if (!settingItem.a(GameCanvas.f, GameCanvas.g, n, n3)) continue;
                 this.var_int_lII1lI1Ill11 = i;
                 BaseScreen.m();

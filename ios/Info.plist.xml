@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>Army239Plus</string>
+    <string>Army237Max</string>
     <key>CFBundleExecutable</key>
     <string>${app.executable}</string>
     <key>CFBundleIdentifier</key>
@@ -82,6 +82,6 @@
         <true/>
     </dict>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Army2Promax can quyen mang de ket noi toi may chu tro choi.</string>
+    <string>Army237Max can quyen mang de ket noi toi may chu tro choi.</string>
 </dict>
 </plist>

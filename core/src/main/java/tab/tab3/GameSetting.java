@@ -389,7 +389,7 @@ extends BaseScreen {
                 BaseScreen.c(graphics);
                 n = GameCanvas.var_int_e - 38;
                 FontRenderer.e.a(graphics, "T\u1ed1c \u0111\u1ed9 (Speed Game)", GameCanvas.var_int_d, n, 2);
-                FontRenderer.e.a(graphics, String.valueOf(GameCanvas.l + 1), GameCanvas.var_int_d, n + 18, 2);
+                FontRenderer.e.a(graphics, GameCanvas.serverSpeedLocked ? (String.valueOf(GameCanvas.l + 1) + " (Server)") : String.valueOf(GameCanvas.l + 1), GameCanvas.var_int_d, n + 18, 2);
                 DataUtils.a(graphics, BoardScreen.var_javax_microedition_lcdui_Image_arr_c[3], 0, 0, 13, 11, 4, GameCanvas.var_int_d - 30 + GameCanvas.var_int_a % 3, n + 27, 3);
                 DataUtils.a(graphics, BoardScreen.var_javax_microedition_lcdui_Image_arr_c[3], 0, 0, 13, 11, 7, GameCanvas.var_int_d + 30 - GameCanvas.var_int_a % 3, n + 27, 3);
                 FontRenderer.d.a(graphics, "C\u00f3 th\u1ec3 ch\u1ec9nh s\u1eeda sau trong c\u00e0i \u0111\u1eb7t c\u1ea5u h\u00ecnh", GameCanvas.var_int_d, n + 45, 2);
@@ -540,6 +540,11 @@ extends BaseScreen {
     public final void void_b() {
         switch (this.var_byte_a) {
             case 0: {
+                if (GameCanvas.serverSpeedLocked) {
+                    GameCanvas.l = GameCanvas.serverSpeedLevel - 1;
+                    GameCanvas.a();
+                    break;
+                }
                 if (GameCanvas.var_boolean_arr_a[4]) {
                     if (--GameCanvas.l < 0) {
                         GameCanvas.l = 0;

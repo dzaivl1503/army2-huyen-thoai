@@ -25,7 +25,7 @@ public class TeaVMBuilder {
             return !norm.equals("rms") && !norm.startsWith("rms/") && !norm.contains("/rms/");
         };
         cfg.webappPath = distDir.getPath();
-        cfg.htmlTitle = "Mobi Army 2 — Web";
+        cfg.htmlTitle = "Army237 Max — Web";
         cfg.useDefaultHtmlIndex = true;
         cfg.showLoadingLogo = true;
         cfg.targetType = TeaVMTargetType.JAVASCRIPT;
@@ -90,7 +90,7 @@ public class TeaVMBuilder {
                 + "      ? ('ws://' + location.hostname + ':19130')\n"
                 + "      : ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/army2-socket');\n"
                 + "  window.ARMY2_CONFIG = {\n"
-                + "    serverName: 'Mobi Army 2',\n"
+                + "    serverName: 'Mobiarmy237max',\n"
                 + "    websocketUrl: (customWs && customWs.length > 0) ? customWs : defaultWs\n"
                 + "  };\n"
                 + "})();\n";

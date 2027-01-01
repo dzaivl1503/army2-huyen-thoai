@@ -13,6 +13,12 @@ implements IActionListener {
     }
 
     public final void a() {
+        if (GameCanvas.serverSpeedLocked) {
+            GameCanvas.l = GameCanvas.serverSpeedLevel - 1;
+            GameCanvas.a();
+            GameCanvas.d();
+            return;
+        }
         int n = GameCanvas.var_game_GameHelper49_a.int_a();
         if (n < 1) {
             n = 1;

@@ -24,10 +24,10 @@ echo ""
 echo "[STEP 2/2] Running Build, ProGuard Obfuscation, String Encryption & Anti-Decompile..."
 java -cp "tools:lib/asm-9.6.jar:lib/asm-tree-9.6.jar:tools/proguard.jar" tools.BuildAndObfuscate
 
-if [ ! -f "Army2Promax_Release/Army2Promax.jar" ]; then
-  echo "[ERROR] Army2Promax_Release/Army2Promax.jar was not generated!"
+if [ ! -f "Army237Max_Release/Army237Max.jar" ]; then
+  echo "[ERROR] Army237Max_Release/Army237Max.jar was not generated!"
   exit 1
 fi
 
-ls -lh Army2Promax_Release/Army2Promax.jar
-echo "[OK] Army2Promax_Release/Army2Promax.jar ready!"
+ls -lh Army237Max_Release/Army237Max.jar
+echo "[OK] Army237Max_Release/Army237Max.jar ready!"

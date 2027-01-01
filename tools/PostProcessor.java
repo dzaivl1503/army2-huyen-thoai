@@ -308,7 +308,8 @@ public class PostProcessor {
                 } else if (opts.injectMidletManifest && entryName.equals("META-INF/MANIFEST.MF")) {
                     hasManifest = true;
                     String manifest = new String(data, StandardCharsets.UTF_8);
-                    manifest = manifest.replace("MIDlet-Vendor: Rikikono", "MIDlet-Vendor: ModByNguyenVanBang");
+                    manifest = manifest.replace("MIDlet-Vendor: Rikikono", "MIDlet-Vendor: NguyenMinhDuc")
+                            .replace("MIDlet-Vendor: ModByNguyenVanBang", "MIDlet-Vendor: NguyenMinhDuc");
                     data = manifest.getBytes(StandardCharsets.UTF_8);
                 }
 

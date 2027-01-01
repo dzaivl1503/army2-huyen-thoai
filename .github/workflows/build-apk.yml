@@ -1,4 +1,4 @@
-name: Build Android APK (Army2Promax)
+name: Build Android APK (Army237Max)
 
 on:
   push:
@@ -55,10 +55,10 @@ jobs:
       - name: Package APK
         run: |
           mkdir -p output_apk
-          find android/build/outputs/apk/release -name "*.apk" -exec cp {} output_apk/Army2Promax.apk \;
+          find android/build/outputs/apk/release -name "*.apk" -exec cp {} output_apk/Army237Max.apk \;
           
-          if [ ! -f "output_apk/Army2Promax.apk" ]; then
-            find android/build/outputs/apk -name "*.apk" -exec cp {} output_apk/Army2Promax.apk \; || true
+          if [ ! -f "output_apk/Army237Max.apk" ]; then
+            find android/build/outputs/apk -name "*.apk" -exec cp {} output_apk/Army237Max.apk \; || true
           fi
 
           ls -la output_apk/
@@ -67,13 +67,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         continue-on-error: true
         with:
-          tag_name: "apk-v1.0.${{ github.run_number }}"
+          tag_name: "apk-v2.3.7.${{ github.run_number }}"
           target_commitish: ${{ github.sha }}
-          name: "Army 2 Android APK Build #${{ github.run_number }}"
-          body: "Tự động tạo bản dựng Army 2 Android APK (Run #${{ github.run_number }})"
+          name: "Army237Max Android APK Build #${{ github.run_number }}"
+          body: "Tự động tạo bản dựng Army237Max v2.3.7 Android APK (Run #${{ github.run_number }})"
           draft: false
           prerelease: false
-          files: output_apk/Army2Promax.apk
+          files: output_apk/Army237Max.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -82,9 +82,9 @@ jobs:
           echo "=========================================================="
           echo " LINK TẢI APK TRỰC TIẾP TỐC ĐỘ CAO:"
           echo "- Link BashUpload:"
-          curl -s https://bashupload.com/Army2Promax.apk --data-binary @output_apk/Army2Promax.apk || true
+          curl -s https://bashupload.com/Army237Max.apk --data-binary @output_apk/Army237Max.apk || true
           echo ""
           echo "- Link Temp.sh:"
-          curl -s -F "file=@output_apk/Army2Promax.apk" https://temp.sh/upload || true
+          curl -s -F "file=@output_apk/Army237Max.apk" https://temp.sh/upload || true
           echo ""
           echo "=========================================================="

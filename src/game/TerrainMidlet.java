@@ -87,7 +87,7 @@ public class TerrainMidlet
 
     public static void fetchAndSaveServerList() {
         GameCanvas.c(StringUtils.ds());
-        ServerInfo.var_java_lang_String_arr_a = new String[] { "Army239Plus" };
+        ServerInfo.var_java_lang_String_arr_a = new String[] { "Mobiarmy237max" };
         ServerInfo.var_java_lang_String_arr_b = new String[] { EndpointVault.getHost() };
         ServerInfo.var_short_arr_a = new short[] { (short) EndpointVault.getPort() };
         serverHost = EndpointVault.getHost();
@@ -101,7 +101,7 @@ public class TerrainMidlet
     }
 
     public static void loadServerList() {
-        ServerInfo.var_java_lang_String_arr_a = new String[] { "Army239Plus" };
+        ServerInfo.var_java_lang_String_arr_a = new String[] { "Mobiarmy237max" };
         ServerInfo.var_java_lang_String_arr_b = new String[] { EndpointVault.getHost() };
         ServerInfo.var_short_arr_a = new short[] { (short) EndpointVault.getPort() };
         serverHost = EndpointVault.getHost();
@@ -253,7 +253,7 @@ public class TerrainMidlet
         } catch (Throwable ignored) {
         }
         var_int_l1IIlIll = 100;
-        version = "2.4.2";
+        version = "2.3.7";
         var_java_lang_String_l1IIlIll = EndpointVault.getSvUrl();
     }
 }

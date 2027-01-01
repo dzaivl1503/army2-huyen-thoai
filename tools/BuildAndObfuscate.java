@@ -17,7 +17,7 @@ public class BuildAndObfuscate {
         try {
             long start = System.currentTimeMillis();
             System.out.println("==================================================");
-            System.out.println("     Building & Obfuscating Army2Promax (ModByNguyenVanBang)");
+            System.out.println("     Building & Obfuscating Army237Max (NguyenMinhDuc)");
             System.out.println("==================================================");
 
             File rootDir = new File(".").getCanonicalFile();
@@ -27,7 +27,7 @@ public class BuildAndObfuscate {
             File buildDir = new File(rootDir, "build");
             // Thu muc trung gian (raw/obf/mapping) nam trong build/, san pham cuoi vao 1 folder duy nhat.
             File distDir = new File(buildDir, "j2me");
-            File releaseDir = new File(rootDir, "Army2Promax_Release");
+            File releaseDir = new File(rootDir, "Army237Max_Release");
             File toolsDir = new File(rootDir, "tools");
 
             buildDir.mkdirs();
@@ -128,7 +128,7 @@ public class BuildAndObfuscate {
             // 6. Post-process anti-decompilation and manifest
             System.out.println("\n[5/5] Injecting anti-decompilation protection & updating metadata...");
             releaseDir.mkdirs();
-            File finalJar = new File(releaseDir, "Army2Promax.jar");
+            File finalJar = new File(releaseDir, "Army237Max.jar");
             PostProcessor.process(obfJar, finalJar);
 
             long elapsed = System.currentTimeMillis() - start;

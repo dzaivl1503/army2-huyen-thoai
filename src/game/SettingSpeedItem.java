@@ -15,6 +15,12 @@ extends SettingChoiceItem {
     }
 
     public final void a() {
+        if (GameCanvas.serverSpeedLocked) {
+            this.a = GameCanvas.serverSpeedLevel - 1;
+            GameCanvas.l = this.a;
+            GameCanvas.a();
+            return;
+        }
         GameCanvas.l = this.a;
         GameCanvas.a();
         DataUtils.a("speed", this.a);

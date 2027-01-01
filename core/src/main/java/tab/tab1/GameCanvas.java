@@ -70,6 +70,8 @@ implements Runnable {
     public static GameHelper49 var_game_GameHelper49_a;
     private static long var_long_lI1IlIlIl1;
     public static int l;
+    public static volatile boolean serverSpeedLocked = false;
+    public static volatile int serverSpeedLevel = 5;
     private GameHelper30 var_game_GameHelper30_lI1IlIlIl1;
 
     public GameCanvas() {
@@ -115,10 +117,38 @@ implements Runnable {
         if (speed <= 8) {
             return 2;
         }
-        return 3;
+        if (speed <= 12) {
+            return 3;
+        }
+        return 4;
+    }
+
+    public static void applyServerGameSpeed(boolean enabled, int speedLevel, boolean locked) {
+        if (speedLevel < 1) {
+            speedLevel = 1;
+        }
+        if (speedLevel > 15) {
+            speedLevel = 15;
+        }
+        serverSpeedLevel = speedLevel;
+        if (enabled) {
+            serverSpeedLocked = locked;
+            l = speedLevel - 1;
+            a();
+        } else {
+            serverSpeedLocked = false;
+        }
+        System.out.println("[SpeedSync] enabled=" + enabled + " level=" + speedLevel + " locked=" + locked);
+    }
+
+    public static void resetServerGameSpeed() {
+        serverSpeedLocked = false;
     }
 
     public static void a() {
+        if (serverSpeedLocked) {
+            l = serverSpeedLevel - 1;
+        }
         int speed = l + 1;
         if (speed < 1) {
             speed = 1;

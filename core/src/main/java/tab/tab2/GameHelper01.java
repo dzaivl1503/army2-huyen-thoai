@@ -29,6 +29,7 @@ implements INetworkCallback {
     }
 
     public final void a() {
+        GameCanvas.resetServerGameSpeed();
         this.c.void_a();
     }
 
@@ -70,6 +71,17 @@ implements INetworkCallback {
                         }
                         case ServerUiHandler.CMD_SERVER_UI: {
                             ServerUiHandler.handleMessage((Message)object);
+                            return;
+                        }
+                        case -74: {
+                            try {
+                                java.io.DataInputStream dis = ((Message)object).java_io_DataInputStream_a();
+                                boolean enabled = dis.readByte() != 0;
+                                int speedLevel = dis.readByte() & 0xFF;
+                                boolean locked = dis.readByte() != 0;
+                                GameCanvas.applyServerGameSpeed(enabled, speedLevel, locked);
+                            } catch (Exception ignored) {
+                            }
                             return;
                         }
                         case TownLobbyHandler.CMD_TOWN: {

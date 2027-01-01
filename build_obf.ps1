@@ -99,7 +99,7 @@ Write-Host "               KET QUA DONG GOI BUILD JAR" -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 $distJars = @(
-    "Army2Promax_Release\Army2Promax.jar"
+    "Army237Max_Release\Army237Max.jar"
 )
 
 foreach ($j in $distJars) {
@@ -113,7 +113,7 @@ foreach ($j in $distJars) {
 }
 
 Write-Host "`n[*] Thoi gian thuc hien: $([math]::Round($sw.Elapsed.TotalSeconds, 2)) giay." -ForegroundColor Gray
-Write-Host "[*] File Army2Promax_Release\Army2Promax.jar da san sang de khoi chay voi Run_Tab_SieuNhe.bat!" -ForegroundColor Green
+Write-Host "[*] File Army237Max_Release\Army237Max.jar da san sang de khoi chay voi Run_Tab_SieuNhe.bat!" -ForegroundColor Green
 
 if ($RunAfter) {
     Write-Host "`n[*] Dang tu dong khoi chay game..." -ForegroundColor Yellow

@@ -151,15 +151,15 @@ tasks.register('encryptAppJar', JavaExec) {
 // 5. Assemble final obfuscated & encrypted fat JAR for PC Desktop
 tasks.register('buildPcJarObf', Jar) {
   group = 'distribution'
-  description = 'Build obfuscated & string-encrypted PC Desktop JAR -> Army2Promax_Release/Army2Promax-PC.jar'
+  description = 'Build obfuscated & string-encrypted PC Desktop JAR -> Army237Max_Release/Army237Max-PC.jar'
   dependsOn 'encryptAppJar', 'processResources', configurations.runtimeClasspath
-  archiveFileName.set("Army2Promax-PC.jar")
-  destinationDirectory.set(rootProject.file('Army2Promax_Release'))
+  archiveFileName.set("Army237Max-PC.jar")
+  destinationDirectory.set(rootProject.file('Army237Max_Release'))
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
   from { zipTree(appProtectedJarFile.get().asFile) }
   from(sourceSets.main.output.resourcesDir) {
-    exclude('agent.txt', 'provider.txt', 'icon.png', 'controlTab.png', 'menu.png',
+    exclude('agent.txt', 'provider.txt', 'controlTab.png', 'menu.png',
         'pb1.png', 'pb2.png', 'pb3.png', 'pb4.png', 'pb5.png', 'pb6.png', 'tab.png',
         'gui/**', 'skin/**', 'rms/**', 'META-INF/**')
   }
@@ -182,7 +182,7 @@ tasks.register('buildPcJarObf', Jar) {
 
 jar {
   // Keep default jar lightweight; use :lwjgl3:dist or :lwjgl3:buildPcJarObf for obfuscated PC release JAR
-  archiveFileName.set("Army2Promax-PC-raw.jar")
+  archiveFileName.set("Army237Max-PC-raw.jar")
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
   manifest {
     attributes 'Main-Class': project.mainClassName
@@ -191,6 +191,6 @@ jar {
 
 tasks.register('dist') {
   group = 'distribution'
-  description = 'Build obfuscated & encrypted Army2Promax-PC.jar'
+  description = 'Build obfuscated & encrypted Army237Max-PC.jar'
   dependsOn 'buildPcJarObf'
 }
