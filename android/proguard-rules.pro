@@ -1,5 +1,7 @@
-# Hardened R8/ProGuard rules for Army2Promax Android Release APK
--overloadaggressively
+# Safe R8/ProGuard rules for Army237Max Android Release APK (LibGDX 1.14.2 + AGP 8.7.2)
+# Obfuscates game logic while keeping LibGDX JNI/reflection, AndroidX, and J2ME bridges intact.
+-dontshrink
+-dontoptimize
 -repackageclasses o
 -allowaccessmodification
 -renamesourcefileattribute ""
@@ -8,15 +10,20 @@
 -obfuscationdictionary ../tools/member_dict.txt
 -packageobfuscationdictionary ../tools/class_dict.txt
 
-# Keep Android launcher activity
--keep public class screen.AndroidLauncher extends com.badlogic.gdx.backends.android.AndroidApplication {
-    *;
-}
+# Keep Android launcher activity & screen managers
+-keep public class screen.** { *; }
+-keep public class lib.** { *; }
 
-# Keep LibGDX native/JNI bindings & backend reflection
--keep class com.badlogic.gdx.backends.android.** { *; }
--keep class com.badlogic.gdx.graphics.g2d.freetype.** { *; }
--keep class com.badlogic.gdx.physics.box2d.** { *; }
+# Keep ALL LibGDX classes/interfaces/enums (required for JNI FindClass: Gdx2DPixmap, BufferUtils, Matrix4, Skin, Audio, etc.)
+-keep class com.badlogic.gdx.** { *; }
+-keep interface com.badlogic.gdx.** { *; }
+-keep enum com.badlogic.gdx.** { *; }
+
+# Keep AndroidX / Android runtime classes
+-keep class androidx.** { *; }
+-keep class android.support.** { *; }
+
+# Keep all native methods and their enclosing classes
 -keepclasseswithmembernames class * {
     native <methods>;
 }
@@ -49,6 +56,7 @@
 }
 
 # Keep J2ME MIDlet / Canvas / CommandListener overrides used inside core tabs
+-keep class javax.microedition.** { *; }
 -keepclassmembers class * extends javax.microedition.midlet.MIDlet {
     public <init>();
     public void startApp();
@@ -77,3 +85,4 @@
 -dontwarn javax.sound.**
 -dontwarn java.lang.management.**
 -dontwarn sun.**
+-dontwarn androidx.**

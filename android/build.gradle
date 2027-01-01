@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-  namespace "com.teamobi.army2"
+  namespace "com.army237max.game"
   compileSdk 34
 
   defaultConfig {
@@ -38,7 +38,7 @@ android {
     release {
       minifyEnabled true
       shrinkResources false
-      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+      proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
       signingConfig signingConfigs.debug
     }
     debug {
