@@ -74,7 +74,12 @@ public final class CharacterSelectScreen {
         this.var_int_b = 0;
     }
 
-    public final void a(byte by, byte by2, byte by3, short[][] sArray, short[][] sArray2, byte by4, byte by5, short[][] sArray3, short[][] sArray4, int n) {
+    public final synchronized void a(byte by, byte by2, byte by3, short[][] sArray, short[][] sArray2, byte by4, byte by5, short[][] sArray3, short[][] sArray4, int n) {
+        this.var_java_util_Vector_a.removeAllElements();
+        this.var_int_b = 0;
+        this.var_boolean_I1lllll11lI = true;
+        this.var_int_I1III11II = 0;
+        this.var_byte_lllIIIIl1IIl = (byte)-1;
         this.var_byte_I1lllll11lI = by3;
         this.var_short_arr_arr_IIIlIIIl = sArray;
         this.var_short_arr_arr_l1lII11I1I = sArray2;
@@ -306,17 +311,22 @@ public final class CharacterSelectScreen {
         }
     }
 
-    public final void a() {
+    public final synchronized void a() {
         try {
             int n;
             for (n = 0; n < this.var_java_util_Vector_a.size(); ++n) {
-                ((ShopScreen)this.var_java_util_Vector_a.elementAt(n)).a();
+                ShopScreen bull = (ShopScreen)this.var_java_util_Vector_a.elementAt(n);
+                if (bull != null) {
+                    bull.a();
+                }
             }
             if (!this.var_boolean_I1lllll11lI) {
                 if (!var_boolean_lIIIII1l) {
                     this.var_byte_lllIIIIl1IIl = (byte)(this.var_byte_lllIIIIl1IIl - 1);
-                    if (this.var_byte_lllIIIIl1IIl == 0 && this.var_int_I1III11II > 0) {
-                        this.I1ll1Il1I(this.var_byte_I1lllll11lI);
+                    if (this.var_byte_lllIIIIl1IIl <= 0 && this.var_int_I1III11II > 0) {
+                        if (this.var_short_arr_arr_IIIlIIIl != null && this.lI1111l1 >= 0 && this.lI1111l1 < this.var_short_arr_arr_IIIlIIIl.length) {
+                            this.I1ll1Il1I(this.var_byte_I1lllll11lI);
+                        }
                         this.var_byte_lllIIIIl1IIl = this.var_byte_lIIlI1lIl1;
                         --this.var_int_I1III11II;
                         if (this.var_int_I1III11II <= 1) {
@@ -325,7 +335,9 @@ public final class CharacterSelectScreen {
                     }
                 } else {
                     PlayerEntity playerEntity = BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_ll111II1l];
-                    if (this.var_short_arr_arr_IIIlIIIl[this.lI1111l1][0] <= playerEntity.var_int_g + 10 && this.var_short_arr_arr_IIIlIIIl[this.lI1111l1][0] >= playerEntity.var_int_g - 10) {
+                    if (playerEntity != null && this.var_short_arr_arr_IIIlIIIl != null && this.lI1111l1 >= 0 && this.lI1111l1 < this.var_short_arr_arr_IIIlIIIl.length
+                            && this.var_short_arr_arr_IIIlIIIl[this.lI1111l1][0] <= playerEntity.var_int_g + 10
+                            && this.var_short_arr_arr_IIIlIIIl[this.lI1111l1][0] >= playerEntity.var_int_g - 10) {
                         this.I1ll1Il1I(this.var_byte_I1lllll11lI);
                         --this.var_int_I1III11II;
                         if (this.var_int_I1III11II <= 1) {
@@ -619,6 +631,7 @@ public final class CharacterSelectScreen {
         catch (Throwable exception) {
             System.out.println("[cs] EXCEPTION weapon=" + this.var_byte_I1lllll11lI + " -> " + exception);
             exception.printStackTrace();
+            this.var_java_util_Vector_a.removeAllElements();
             this.l1lI1IlIlI1l();
             return;
         }
@@ -627,7 +640,14 @@ public final class CharacterSelectScreen {
     public final void a(Graphics graphics) {
         int n;
         for (n = 0; n < this.var_java_util_Vector_a.size(); ++n) {
-            ((ShopScreen)this.var_java_util_Vector_a.elementAt(n)).a(graphics);
+            try {
+                ShopScreen bull = (ShopScreen)this.var_java_util_Vector_a.elementAt(n);
+                if (bull != null) {
+                    bull.a(graphics);
+                }
+            } catch (Exception ignored) {
+                break;
+            }
         }
         if (var_boolean_ll111II1l) {
             graphics.drawImage(var_javax_microedition_lcdui_Image_IIIlIIIl, d, e + GameCanvas.var_int_a % 3, 3);
@@ -661,16 +681,18 @@ public final class CharacterSelectScreen {
         }
         if (!ShopScreen.a((int)shopScreen.var_byte_a) || this.var_byte_I1lllll11lI == 14) {
             int n5 = ++var_int_c - 1;
-            if (bl) {
-                CharacterSelectScreen.var_int_arr_IIIlIIIl[n5] = n;
-                CharacterSelectScreen.var_int_arr_l1lII11I1I[n5] = n2;
-                CharacterSelectScreen.var_int_arr_ll1Il1l11l1[n5] = n3;
-                CharacterSelectScreen.var_int_arr_I1lllll11lI[n5] = n4;
-            } else {
-                CharacterSelectScreen.var_int_arr_IIIlIIIl[n5] = -1;
-                CharacterSelectScreen.var_int_arr_l1lII11I1I[n5] = -1;
-                CharacterSelectScreen.var_int_arr_ll1Il1l11l1[n5] = -1;
-                CharacterSelectScreen.var_int_arr_I1lllll11lI[n5] = -1;
+            if (n5 >= 0 && n5 < var_int_arr_IIIlIIIl.length) {
+                if (bl) {
+                    CharacterSelectScreen.var_int_arr_IIIlIIIl[n5] = n;
+                    CharacterSelectScreen.var_int_arr_l1lII11I1I[n5] = n2;
+                    CharacterSelectScreen.var_int_arr_ll1Il1l11l1[n5] = n3;
+                    CharacterSelectScreen.var_int_arr_I1lllll11lI[n5] = n4;
+                } else {
+                    CharacterSelectScreen.var_int_arr_IIIlIIIl[n5] = -1;
+                    CharacterSelectScreen.var_int_arr_l1lII11I1I[n5] = -1;
+                    CharacterSelectScreen.var_int_arr_ll1Il1l11l1[n5] = -1;
+                    CharacterSelectScreen.var_int_arr_I1lllll11lI[n5] = -1;
+                }
             }
         }
         if (ShopScreen.a((int)shopScreen.var_byte_a)) {
@@ -704,6 +726,9 @@ public final class CharacterSelectScreen {
         var_boolean_a = false;
         this.var_int_b = 0;
         this.var_byte_ll1Il1l11l1 = 0;
+        this.var_boolean_I1lllll11lI = true;
+        this.var_int_I1III11II = 0;
+        this.var_byte_lllIIIIl1IIl = (byte)-1;
         this.var_boolean_llIl111lllll = true;
         PlayerEntity.var_boolean_G = false;
         if (var_boolean_l1IlI1I1l) {

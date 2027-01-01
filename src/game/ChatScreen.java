@@ -148,24 +148,33 @@ public final class ChatScreen {
                 return;
             }
             case 3: {
-                if (BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l] != null) {
-                    this.var_int_lI1llIIII1l = BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l].var_int_g;
-                    this.var_int_I1IllIlIIl = BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l].var_int_h;
+                PlayerEntity pe3 = (this.var_byte_lI1llIIII1l >= 0 && BattleManager.var_game_PlayerEntity_arr_a != null
+                        && this.var_byte_lI1llIIII1l < BattleManager.var_game_PlayerEntity_arr_a.length)
+                        ? BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l] : null;
+                if (pe3 != null) {
+                    this.var_int_lI1llIIII1l = pe3.var_int_g;
+                    this.var_int_I1IllIlIIl = pe3.var_int_h;
                 }
                 if (this.var_int_IlI11I1I != 4) break;
                 BattleScreen.var_java_util_Vector_b.removeElement(this);
                 return;
             }
             case 4: {
-                if (BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l] == null) break;
-                this.var_int_lI1llIIII1l = BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l].var_int_g;
-                this.var_int_I1IllIlIIl = BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l].var_int_h - 13;
-                if (this.var_byte_I1IllIlIIl != 4 && this.var_byte_I1IllIlIIl != 34) {
-                    if (this.var_byte_I1IllIlIIl != 3 || BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l].var_boolean_y) break;
+                PlayerEntity pe4 = (this.var_byte_lI1llIIII1l >= 0 && BattleManager.var_game_PlayerEntity_arr_a != null
+                        && this.var_byte_lI1llIIII1l < BattleManager.var_game_PlayerEntity_arr_a.length)
+                        ? BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l] : null;
+                if (pe4 == null) {
                     BattleScreen.var_java_util_Vector_b.removeElement(this);
                     return;
                 }
-                if (!BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l].var_boolean_x) {
+                this.var_int_lI1llIIII1l = pe4.var_int_g;
+                this.var_int_I1IllIlIIl = pe4.var_int_h - 13;
+                if (this.var_byte_I1IllIlIIl != 4 && this.var_byte_I1IllIlIIl != 34) {
+                    if (this.var_byte_I1IllIlIIl != 3 || pe4.var_boolean_y) break;
+                    BattleScreen.var_java_util_Vector_b.removeElement(this);
+                    return;
+                }
+                if (!pe4.var_boolean_x) {
                     BattleScreen.var_java_util_Vector_b.removeElement(this);
                     return;
                 }
@@ -174,7 +183,14 @@ public final class ChatScreen {
                 break;
             }
             case 5: {
-                this.var_int_lI1llIIII1l = BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l].var_int_g;
+                PlayerEntity pe5 = (this.var_byte_lI1llIIII1l >= 0 && BattleManager.var_game_PlayerEntity_arr_a != null
+                        && this.var_byte_lI1llIIII1l < BattleManager.var_game_PlayerEntity_arr_a.length)
+                        ? BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_lI1llIIII1l] : null;
+                if (pe5 == null) {
+                    BattleScreen.var_java_util_Vector_b.removeElement(this);
+                    return;
+                }
+                this.var_int_lI1llIIII1l = pe5.var_int_g;
                 --this.var_int_I1IllIlIIl;
                 if (this.var_int_I1IllIlIIl >= this.var_int_l1ll11l1I) break;
                 BattleScreen.var_java_util_Vector_b.removeElement(this);

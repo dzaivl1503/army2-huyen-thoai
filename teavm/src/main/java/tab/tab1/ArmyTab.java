@@ -257,6 +257,83 @@ public class ArmyTab implements Screen, InputProcessor, IGameTab {
         }
     }
 
+    /**
+     * Kiem tra dong bo ngay trong su kien cham (touchend/pointerup) xem toa do (x, y)
+     * co dang bam trung o nhap lieu (MapEntity / nut chat) khong.
+     * Tra ve: -1 (khong phai o nhap), 0 (text), 1 (so), 2 (mat khau).
+     * Nho do iOS Safari / Android Chrome co the focus() dong bo vao <input> va bat ban phim ngay lan cham dau.
+     */
+    public static int hitTestWebInputMode(int x, int y) {
+        ArmyTab tab = instance;
+        if (tab == null || !tab.bootReady || tab.gameCanvas == null) {
+            return -1;
+        }
+        if (tab.keypad != null && tab.keypad.isVisible) {
+            int gameH = tab.calcGameHeight(Main.getHeight());
+            if (y >= gameH) {
+                return -1;
+            }
+        }
+        try {
+            if (GameCanvas.var_game_GameHelper10_a != null && GameCanvas.var_game_GameHelper10_a.var_boolean_a) {
+                return -1;
+            }
+            if (GameCanvas.var_game_PopupMenu_a != null && GameCanvas.var_game_PopupMenu_a.var_boolean_a) {
+                return -1;
+            }
+            // 1. Hop thoai nhap lieu InputScreen (chat the gioi, chat sanh, so luong, doi ten, giftcode, MK cap 2...)
+            if (GameCanvas.var_game_GameHelper21_a instanceof InputScreen) {
+                MapEntity f = ((InputScreen) GameCanvas.var_game_GameHelper21_a).a;
+                if (f != null && x >= f.var_int_a && x <= f.var_int_a + f.var_int_c
+                        && y >= f.var_int_b - 5 && y <= f.var_int_b + f.d + 5) {
+                    return 0;
+                }
+                return -1;
+            }
+            // 2. Man hinh dang nhap (GameSetting)
+            if (GameCanvas.var_game_BaseScreen_a instanceof GameSetting) {
+                GameSetting gs = (GameSetting) GameCanvas.var_game_BaseScreen_a;
+                if (gs.var_byte_a == 3) {
+                    MapEntity userField = gs.var_game_MapEntity_a;
+                    if (userField != null && userField.var_int_a >= 0 && userField.var_int_c > 0
+                            && x >= userField.var_int_a && x <= userField.var_int_a + userField.var_int_c
+                            && y >= userField.var_int_b && y <= userField.var_int_b + userField.d) {
+                        return 0;
+                    }
+                    MapEntity passField = gs.var_game_MapEntity_b;
+                    if (passField != null && passField.var_int_a >= 0 && passField.var_int_c > 0
+                            && x >= passField.var_int_a && x <= passField.var_int_a + passField.var_int_c
+                            && y >= passField.var_int_b && y <= passField.var_int_b + passField.d) {
+                        return 2;
+                    }
+                }
+                return -1;
+            }
+            // 3. Phong cho (BoardScreen): icon chat va thanh chat
+            if (GameCanvas.var_game_BaseScreen_a instanceof BoardScreen) {
+                int hudShift = GameCanvas.iosHudShift();
+                if (x >= 30 && x <= 80 && y >= hudShift && y <= hudShift + 50) {
+                    return 0;
+                }
+                MapEntity chatField = BoardScreen.var_game_MapEntity_a;
+                if (chatField != null && x >= chatField.var_int_a && x <= chatField.var_int_a + chatField.var_int_c
+                        && y >= chatField.var_int_b && y <= chatField.var_int_b + chatField.d) {
+                    return 0;
+                }
+                return -1;
+            }
+            // 4. Trong tran dau (BattleScreen): nut chat tren HUD
+            if (GameCanvas.var_game_BaseScreen_a instanceof BattleScreen) {
+                int hudShift = GameCanvas.iosHudShift();
+                if (x >= 50 && x <= 100 && y >= hudShift && y <= hudShift + 50) {
+                    return 0;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return -1;
+    }
+
     @Override public int getWidth() { return Main.getWidth(); }
     @Override public int getHeight() { return Main.getHeight(); }
 }

@@ -658,7 +658,8 @@ public class PlayerEntity {
                     if (this.var_boolean_r) {
                         this.var_boolean_q = true;
                         this.var_boolean_r = false;
-                        if (BattleManager.game_PlayerEntity_a().var_byte_c == 15) {
+                        PlayerEntity turnPe = BattleManager.game_PlayerEntity_a();
+                        if (turnPe != null && turnPe.var_byte_c == 15) {
                             this.var_boolean_k = true;
                         }
                     }
@@ -1264,7 +1265,7 @@ public class PlayerEntity {
                     }
                     graphics.setColor(0);
                 }
-            } else if (this.var_byte_b != BattleManager.var_byte_a && BattleManager.game_PlayerEntity_a().var_boolean_b != this.var_boolean_b) {
+            } else if (this.var_byte_b != BattleManager.var_byte_a && BattleManager.game_PlayerEntity_a() != null && BattleManager.game_PlayerEntity_a().var_boolean_b != this.var_boolean_b) {
                 int n = this.var_int_g;
                 int n5 = this.var_int_h - 12;
                 if (n <= GameHelper16.b + 5 || n >= GameHelper16.b + GameCanvas.var_int_b - 10 || n5 <= GameHelper16.c + 20 || n5 >= GameHelper16.c + GameCanvas.var_int_c - 30) {

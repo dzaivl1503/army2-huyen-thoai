@@ -203,7 +203,8 @@ public final class ShopScreen {
             case 5: 
             case 36: {
                 this.var_game_GameHelper29_Ill1l1ll = new GameHelper29(var_javax_microedition_lcdui_Image_I111111l1l1, 32, 32);
-                if (BattleManager.game_PlayerEntity_a().var_boolean_m) break;
+                PlayerEntity peCur = BattleManager.game_PlayerEntity_a();
+                if (peCur != null && peCur.var_boolean_m) break;
                 this.var_boolean_I111111l1l1 = true;
                 break;
             }
@@ -503,24 +504,25 @@ public final class ShopScreen {
             this.var_int_IlI1llIl1I1 = nArray[1];
         }
         GameHelper16.var_int_a = 0;
+        PlayerEntity activeShooter = BattleManager.game_PlayerEntity_a();
         if (by == 31 || by == 32 || by == 35) {
             this.IIIl11I1ll1();
-            if (BattleManager.game_PlayerEntity_a().var_byte_c != 15) {
+            if (activeShooter == null || activeShooter.var_byte_c != 15) {
                 GameHelper16.var_int_a = 2;
             }
         }
-        if (BattleManager.game_PlayerEntity_a().var_byte_c == 13) {
-            BattleManager.game_PlayerEntity_a().var_int_H = -5;
-            BattleManager.game_PlayerEntity_a().var_int_I = 5;
+        if (activeShooter != null && activeShooter.var_byte_c == 13) {
+            activeShooter.var_int_H = -5;
+            activeShooter.var_int_I = 5;
             if (by == 36) {
-                BattleManager.game_PlayerEntity_a().var_int_f = 1;
-                BattleManager.game_PlayerEntity_a().var_int_d = this.var_short_arr_a[this.var_short_arr_a.length - 1];
+                activeShooter.var_int_f = 1;
+                activeShooter.var_int_d = this.var_short_arr_a[this.var_short_arr_a.length - 1];
                 this.var_boolean_lIl11l11III = true;
             }
         }
-        if (BattleManager.game_PlayerEntity_a().var_byte_c == 14 && by == 36) {
-            BattleManager.game_PlayerEntity_a().var_int_d = this.var_short_arr_a[this.var_short_arr_a.length - 1];
-            BattleManager.game_PlayerEntity_a().var_boolean_h = true;
+        if (activeShooter != null && activeShooter.var_byte_c == 14 && by == 36) {
+            activeShooter.var_int_d = this.var_short_arr_a[this.var_short_arr_a.length - 1];
+            activeShooter.var_boolean_h = true;
             this.var_boolean_lIl11l11III = true;
         }
         if (BattleScreen.var_game_CharacterSelectScreen_a.var_byte_b == 1) {
@@ -608,7 +610,8 @@ public final class ShopScreen {
     }
 
     private void ll1Il1I11l() {
-        if (this.var_int_I111111l1l1 > BattleManager.game_PlayerEntity_a().var_int_g) {
+        PlayerEntity cur = BattleManager.game_PlayerEntity_a();
+        if (cur == null || this.var_int_I111111l1l1 > cur.var_int_g) {
             this.var_int_lIlII1Il = 0;
             return;
         }
@@ -616,7 +619,8 @@ public final class ShopScreen {
     }
 
     private void llllll11l() {
-        if (this.var_int_I111111l1l1 > BattleManager.game_PlayerEntity_a().var_int_g) {
+        PlayerEntity cur = BattleManager.game_PlayerEntity_a();
+        if (cur == null || this.var_int_I111111l1l1 > cur.var_int_g) {
             this.var_boolean_IIlIIIII1 = true;
             return;
         }
@@ -693,6 +697,16 @@ public final class ShopScreen {
         short s;
         int n;
         int n2;
+        if (this.var_short_arr_a == null || this.var_short_arr_b == null || this.var_short_arr_a.length == 0 || this.var_short_arr_b.length == 0) {
+            this.IIIl11I1ll1();
+            return;
+        }
+        if (this.d < 0) {
+            this.d = 0;
+        }
+        if (this.d >= this.var_short_arr_a.length) {
+            this.d = this.var_short_arr_a.length - 1;
+        }
         int n3 = this.var_int_I111111l1l1;
         int n4 = this.var_int_IlIIIlI1;
         this.var_int_I111111l1l1 = this.var_short_arr_a[this.d];
@@ -742,9 +756,16 @@ public final class ShopScreen {
             if (this.d <= 0) {
                 this.d = 1;
             }
-            if (BattleManager.game_PlayerEntity_a().var_boolean_m) {
-                BattleManager.game_PlayerEntity_a().var_int_g = this.var_short_arr_a[this.d - 1];
-                BattleManager.game_PlayerEntity_a().var_int_h = this.var_short_arr_b[this.d - 1];
+            PlayerEntity peFly = BattleManager.game_PlayerEntity_a();
+            if (peFly != null && peFly.var_boolean_m) {
+                int prevIdx = this.d - 1;
+                if (prevIdx >= this.var_short_arr_a.length) {
+                    prevIdx = this.var_short_arr_a.length - 1;
+                }
+                if (prevIdx >= 0) {
+                    peFly.var_int_g = this.var_short_arr_a[prevIdx];
+                    peFly.var_int_h = this.var_short_arr_b[prevIdx];
+                }
             }
         }
         if (this.d > this.var_short_arr_a.length - 1) {
@@ -1054,7 +1075,7 @@ public final class ShopScreen {
                                                                                                 GameHelper34.void_a(this.var_int_I111111l1l1, this.var_int_IlIIIlI1, this.var_byte_a);
                                                                                                 var3_4 = 3;
                                                                                                 if (this.var_byte_a == 0 || this.var_byte_a == 7 || this.var_byte_a == 3 || this.var_byte_a == 31 || this.var_byte_a == 32) {
-                                                                                                    if (this.var_byte_a == 31 || this.var_byte_a == 32) {
+                                                                                                    if ((this.var_byte_a == 31 || this.var_byte_a == 32) && BattleManager.game_PlayerEntity_a() != null) {
                                                                                                         BattleManager.game_PlayerEntity_a().var_boolean_g = false;
                                                                                                     }
                                                                                                     var3_4 = 2;
@@ -1105,7 +1126,7 @@ public final class ShopScreen {
                                                                                     break block50;
                                                                                 }
                                                                                 if (this.var_byte_a != 35) break block54;
-                                                                                if (BattleManager.game_PlayerEntity_a().var_byte_c != 15) {
+                                                                                if (BattleManager.game_PlayerEntity_a() == null || BattleManager.game_PlayerEntity_a().var_byte_c != 15) {
                                                                                     new ChatScreen(this.var_int_I111111l1l1 - 15, this.var_int_IlIIIlI1 + 15, 0);
                                                                                     new ChatScreen(this.var_int_I111111l1l1 + 15, this.var_int_IlIIIlI1 + 15, 0);
                                                                                 }
@@ -1222,21 +1243,26 @@ lbl227:
                 break block35;
             }
             BattleManager.c(this.var_byte_l1IlIII1I1l1, (short)this.var_int_I111111l1l1, (short)this.var_int_IlIIIlI1);
-            BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_l1IlIII1I1l1].var_boolean_n = true;
-            BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_l1IlIII1I1l1].var_boolean_v = false;
-            if (!BattleManager.game_PlayerEntity_a().var_boolean_m) {
+            if (this.var_byte_l1IlIII1I1l1 >= 0 && BattleManager.var_game_PlayerEntity_arr_a != null
+                    && this.var_byte_l1IlIII1I1l1 < BattleManager.var_game_PlayerEntity_arr_a.length
+                    && BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_l1IlIII1I1l1] != null) {
+                BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_l1IlIII1I1l1].var_boolean_n = true;
+                BattleManager.var_game_PlayerEntity_arr_a[this.var_byte_l1IlIII1I1l1].var_boolean_v = false;
+            }
+            PlayerEntity peEnd = BattleManager.game_PlayerEntity_a();
+            if (peEnd == null || !peEnd.var_boolean_m) {
                 new ChatScreen(this.var_int_I111111l1l1, this.var_int_IlIIIlI1, 1);
             } else {
-                if (BattleManager.game_PlayerEntity_a().var_byte_c == 13) {
-                    BattleManager.game_PlayerEntity_a().var_int_f = 0;
-                    BattleManager.game_PlayerEntity_a().var_int_I = 8;
+                if (peEnd.var_byte_c == 13) {
+                    peEnd.var_int_f = 0;
+                    peEnd.var_int_I = 8;
                     BattleScreen.var_game_BattleGraphicHelper_a.a(this.var_int_I111111l1l1, this.var_int_IlIIIlI1, DataUtils.d(4), DataUtils.b(-8, -5), (byte)3);
                     BattleScreen.var_game_BattleGraphicHelper_a.a(this.var_int_I111111l1l1, this.var_int_IlIIIlI1, DataUtils.d(3), DataUtils.b(-8, -4), (byte)3);
                     BattleScreen.var_game_BattleGraphicHelper_a.a(this.var_int_I111111l1l1, this.var_int_IlIIIlI1, DataUtils.d(2), DataUtils.b(-8, -4), (byte)3);
                 }
-                if (BattleManager.game_PlayerEntity_a().var_byte_c == 14) {
-                    BattleManager.game_PlayerEntity_a().var_boolean_i = false;
-                    BattleManager.game_PlayerEntity_a().var_boolean_h = false;
+                if (peEnd.var_byte_c == 14) {
+                    peEnd.var_boolean_i = false;
+                    peEnd.var_boolean_h = false;
                 }
             }
         }

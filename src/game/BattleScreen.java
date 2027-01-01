@@ -896,12 +896,23 @@ extends BaseScreen {
             this.IIIl1llIllI.a();
         }
         for (n = 0; n < var_java_util_Vector_a.size(); ++n) {
-            object = (ServerInfo)var_java_util_Vector_a.elementAt(n);
-            if (object == null) continue;
-            ((ServerInfo)object).a();
+            try {
+                object = (ServerInfo)var_java_util_Vector_a.elementAt(n);
+                if (object == null) continue;
+                ((ServerInfo)object).a();
+            } catch (Exception ignored) {
+                break;
+            }
         }
         for (n = 0; n < var_java_util_Vector_b.size(); ++n) {
-            ((ChatScreen)var_java_util_Vector_b.elementAt(n)).a();
+            try {
+                ChatScreen fx = (ChatScreen)var_java_util_Vector_b.elementAt(n);
+                if (fx != null) {
+                    fx.a();
+                }
+            } catch (Exception ignored) {
+                break;
+            }
         }
         var_game_TurnTimer_a.c();
         if (++var_int_m > 10000) {
@@ -1066,21 +1077,36 @@ extends BaseScreen {
                 this.IIIl1llIllI.c(graphics);
             }
             for (n = 0; n < GameHelper34.var_java_util_Vector_a.size(); ++n) {
-                object = (PetEntity)GameHelper34.var_java_util_Vector_a.elementAt(n);
-                if (object == null) continue;
-                ((PetEntity)object).a(graphics);
+                try {
+                    object = (PetEntity)GameHelper34.var_java_util_Vector_a.elementAt(n);
+                    if (object == null) continue;
+                    ((PetEntity)object).a(graphics);
+                } catch (Exception ignored) {
+                    break;
+                }
             }
             for (n = 0; n < this.var_java_util_Vector_c.size(); ++n) {
-                ((GameHelper14)this.var_java_util_Vector_c.elementAt(n)).a(graphics);
+                try {
+                    GameHelper14 gh14 = (GameHelper14)this.var_java_util_Vector_c.elementAt(n);
+                    if (gh14 != null) {
+                        gh14.a(graphics);
+                    }
+                } catch (Exception ignored) {
+                    break;
+                }
             }
             if (var_boolean_g) {
                 GameHelper02.a(graphics, GameHelper16.b, GameHelper16.c, GameCanvas.var_int_b, GameCanvas.var_int_c);
             }
         }
         for (n = 0; n < var_java_util_Vector_a.size(); ++n) {
-            object = (ServerInfo)var_java_util_Vector_a.elementAt(n);
-            if (object == null || !DataUtils.a(((ServerInfo)object).var_int_b, ((ServerInfo)object).c, GameHelper16.b - 10, GameHelper16.c - 10, GameCanvas.var_int_b + 20, GameCanvas.var_int_c + 20)) continue;
-            DataUtils.a(graphics, ChatScreen.b, 0, (GameCanvas.var_int_a % 3 != 0 ? 1 : 0) * 15, 28, 15, 0, ((ServerInfo)object).var_int_b, ((ServerInfo)object).c, 33);
+            try {
+                object = (ServerInfo)var_java_util_Vector_a.elementAt(n);
+                if (object == null || !DataUtils.a(((ServerInfo)object).var_int_b, ((ServerInfo)object).c, GameHelper16.b - 10, GameHelper16.c - 10, GameCanvas.var_int_b + 20, GameCanvas.var_int_c + 20)) continue;
+                DataUtils.a(graphics, ChatScreen.b, 0, (GameCanvas.var_int_a % 3 != 0 ? 1 : 0) * 15, 28, 15, 0, ((ServerInfo)object).var_int_b, ((ServerInfo)object).c, 33);
+            } catch (Exception ignored) {
+                break;
+            }
         }
         for (n = 0; n < BattleManager.var_game_PlayerEntity_arr_a.length; ++n) {
             object = BattleManager.var_game_PlayerEntity_arr_a[n];
@@ -1094,7 +1120,14 @@ extends BaseScreen {
             ClanScreen.a(GameHelper34.var_byte_b, graphics);
         }
         for (n = 0; n < var_java_util_Vector_b.size(); ++n) {
-            ((ChatScreen)var_java_util_Vector_b.elementAt(n)).a(graphics);
+            try {
+                ChatScreen fx = (ChatScreen)var_java_util_Vector_b.elementAt(n);
+                if (fx != null) {
+                    fx.a(graphics);
+                }
+            } catch (Exception ignored) {
+                break;
+            }
         }
         if (this.IIIl1llIllI != null) {
             this.IIIl1llIllI.a(graphics);

@@ -112,10 +112,17 @@ public final class GameHelper16 {
                 break;
             }
             case 2: {
-                if (this.lIl1Il11l.var_byte_a == 37 && (this.lIl1Il11l.c == -90 || this.lIl1Il11l.c == 270) && this.lIl1Il11l.var_short_arr_b[this.lIl1Il11l.d] <= -300) break;
-                n2 = this.lIl1Il11l.var_short_arr_a[this.lIl1Il11l.d] - GameCanvas.var_int_b / 2;
-                n = this.lIl1Il11l.var_short_arr_b[this.lIl1Il11l.d] - GameCanvas.var_int_c / 2;
-                if (this.lIl1Il11l.var_byte_a != 37) {
+                ShopScreen followBull = this.lIl1Il11l;
+                if (followBull == null || followBull.var_short_arr_a == null || followBull.var_short_arr_b == null
+                        || followBull.var_short_arr_a.length == 0 || followBull.var_short_arr_b.length == 0) break;
+                int fIdx = followBull.d;
+                if (fIdx < 0) fIdx = 0;
+                if (fIdx >= followBull.var_short_arr_a.length) fIdx = followBull.var_short_arr_a.length - 1;
+                if (fIdx >= followBull.var_short_arr_b.length) fIdx = followBull.var_short_arr_b.length - 1;
+                if (followBull.var_byte_a == 37 && (followBull.c == -90 || followBull.c == 270) && followBull.var_short_arr_b[fIdx] <= -300) break;
+                n2 = followBull.var_short_arr_a[fIdx] - GameCanvas.var_int_b / 2;
+                n = followBull.var_short_arr_b[fIdx] - GameCanvas.var_int_c / 2;
+                if (followBull.var_byte_a != 37) {
                     GameHelper16.I11I1I1Il1ll(n2, n, 2);
                     break;
                 }
@@ -141,20 +148,32 @@ public final class GameHelper16 {
                 break;
             }
             case 6: {
-                n2 = this.lIl1Il11l.var_short_arr_a[this.lIl1Il11l.d] - GameCanvas.var_int_b / 2;
-                n = this.lIl1Il11l.var_short_arr_b[this.lIl1Il11l.d] - GameCanvas.var_int_c / 3;
+                ShopScreen followBull6 = this.lIl1Il11l;
+                if (followBull6 == null || followBull6.var_short_arr_a == null || followBull6.var_short_arr_b == null
+                        || followBull6.var_short_arr_a.length == 0) break;
+                int fIdx6 = Math.max(0, Math.min(followBull6.d, Math.min(followBull6.var_short_arr_a.length, followBull6.var_short_arr_b.length) - 1));
+                n2 = followBull6.var_short_arr_a[fIdx6] - GameCanvas.var_int_b / 2;
+                n = followBull6.var_short_arr_b[fIdx6] - GameCanvas.var_int_c / 3;
                 GameHelper16.I11I1I1Il1ll(n2, n, 1);
                 break;
             }
             case 7: {
-                n2 = this.lIl1Il11l.var_short_arr_a[this.lIl1Il11l.d] - GameCanvas.var_int_b / 2;
-                n = this.lIl1Il11l.var_short_arr_b[this.lIl1Il11l.d] - GameCanvas.var_int_c / 3;
+                ShopScreen followBull7 = this.lIl1Il11l;
+                if (followBull7 == null || followBull7.var_short_arr_a == null || followBull7.var_short_arr_b == null
+                        || followBull7.var_short_arr_a.length == 0) break;
+                int fIdx7 = Math.max(0, Math.min(followBull7.d, Math.min(followBull7.var_short_arr_a.length, followBull7.var_short_arr_b.length) - 1));
+                n2 = followBull7.var_short_arr_a[fIdx7] - GameCanvas.var_int_b / 2;
+                n = followBull7.var_short_arr_b[fIdx7] - GameCanvas.var_int_c / 3;
                 GameHelper16.I11I1I1Il1ll(n2, n, 1);
                 break;
             }
             case 8: {
-                n2 = BattleManager.game_PlayerEntity_a().var_int_g - GameCanvas.var_int_b / 2;
-                n = this.lIl1Il11l.var_short_arr_b[this.lIl1Il11l.d] - GameCanvas.var_int_c / 2;
+                ShopScreen followBull8 = this.lIl1Il11l;
+                PlayerEntity pe8 = BattleManager.game_PlayerEntity_a();
+                if (followBull8 == null || pe8 == null || followBull8.var_short_arr_b == null || followBull8.var_short_arr_b.length == 0) break;
+                int fIdx8 = Math.max(0, Math.min(followBull8.d, followBull8.var_short_arr_b.length - 1));
+                n2 = pe8.var_int_g - GameCanvas.var_int_b / 2;
+                n = followBull8.var_short_arr_b[fIdx8] - GameCanvas.var_int_c / 2;
                 GameHelper16.I11I1I1Il1ll(n2, n, 2);
             }
         }

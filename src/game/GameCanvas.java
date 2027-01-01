@@ -201,8 +201,8 @@ implements Runnable {
             speed = 15;
         }
         var_long_lI1IlIlIl1 = 43L - (long)(speed - 1) * 3L;
-        if (var_long_lI1IlIlIl1 < 1L) {
-            var_long_lI1IlIlIl1 = 1L;
+        if (var_long_lI1IlIlIl1 < 8L) {
+            var_long_lI1IlIlIl1 = 8L;
         }
     }
 
@@ -227,182 +227,226 @@ implements Runnable {
         var_game_GameHelper08_a = new GameHelper08();
     }
 
+    private static long lastLoopErrorLogAt = 0L;
+    private static long lastRepaintAt = 0L;
+
     public final void run() {
         while (true) {
-            Object object;
-            int n;
             long l = System.currentTimeMillis();
             GameCanvas.var_long_lastBeat = l;
-            GameCanvas gameCanvas = this;
-            if (++var_int_a > 10000) {
-                var_int_a = 0;
-            }
+            try {
+                Object object;
+                int n;
+                GameCanvas gameCanvas = this;
+                if (++var_int_a > 10000) {
+                    var_int_a = 0;
+                }
 
-            GameHelper30 cfr_ignored_0 = gameCanvas.var_game_GameHelper30_lI1IlIlIl1;
-            if (k > 0) {
-                --k;
-            }
-            if (GameCanvas.var_game_GameHelper10_a.var_boolean_a) {
-                if (GameHelper10.h != GameHelper10.g) {
-                    GameHelper10.j = GameHelper10.g - GameHelper10.h << 2;
-                    GameHelper10.h += (GameHelper10.i += GameHelper10.j) >> 4;
-                    GameHelper10.i &= 0xF;
+                GameHelper30 cfr_ignored_0 = gameCanvas.var_game_GameHelper30_lI1IlIlIl1;
+                if (k > 0) {
+                    --k;
                 }
-                if (GameCanvas.var_game_GameHelper10_a.f > GameCanvas.var_game_GameHelper10_a.c) {
-                    n = GameCanvas.var_game_GameHelper10_a.f - GameCanvas.var_game_GameHelper10_a.c >> 1;
-                    if (n <= 0) {
-                        n = 1;
+                if (GameCanvas.var_game_GameHelper10_a.var_boolean_a) {
+                    if (GameHelper10.h != GameHelper10.g) {
+                        GameHelper10.j = GameHelper10.g - GameHelper10.h << 2;
+                        GameHelper10.h += (GameHelper10.i += GameHelper10.j) >> 4;
+                        GameHelper10.i &= 0xF;
                     }
-                    object = var_game_GameHelper10_a;
-                    ((GameHelper10)object).f -= n;
-                }
-                GameCanvas.var_game_GameHelper10_a.f = GameCanvas.var_game_GameHelper10_a.c;
-                if (Math.abs(GameHelper10.g - GameHelper10.h) < 15 && GameHelper10.h < 0) {
-                    GameHelper10.g = 0;
-                }
-                if (Math.abs(GameHelper10.g - GameHelper10.h) < 10 && GameHelper10.h > GameHelper10.k) {
-                    GameHelper10.g = GameHelper10.k;
-                }
-            } else if (GameCanvas.var_game_PopupMenu_a.var_boolean_a) {
-                if (GameCanvas.var_game_PopupMenu_a.d > GameCanvas.var_game_PopupMenu_a.b) {
-                    n = GameCanvas.var_game_PopupMenu_a.d - GameCanvas.var_game_PopupMenu_a.b >> 1;
-                    if (n <= 0) {
-                        n = 1;
+                    if (GameCanvas.var_game_GameHelper10_a.f > GameCanvas.var_game_GameHelper10_a.c) {
+                        n = GameCanvas.var_game_GameHelper10_a.f - GameCanvas.var_game_GameHelper10_a.c >> 1;
+                        if (n <= 0) {
+                            n = 1;
+                        }
+                        object = var_game_GameHelper10_a;
+                        ((GameHelper10)object).f -= n;
                     }
-                    object = var_game_PopupMenu_a;
-                    ((PopupMenu)object).d -= n;
-                }
-                GameCanvas.var_game_PopupMenu_a.d = GameCanvas.var_game_PopupMenu_a.b;
-            }
-            int ticks = getTicksPerLoop();
-            for (int t = 0; t < ticks; ++t) {
-                for (n = 0; n < var_java_util_Vector_a.size(); ++n) {
-                    ((Point4D)var_java_util_Vector_a.elementAt(n)).a();
-                }
-                var_game_BaseScreen_a.c();
-            }
-            if (var_boolean_e && ++j == 20) {
-                j = 0;
-                var_boolean_e = false;
-                object = GameHelper01.b;
-                synchronized (object) {
-                    GameHelper01.b.notifyAll();
-                }
-            }
-            if (GameCanvas.var_game_GameHelper10_a.var_boolean_a) {
-                var_game_GameHelper10_a.a();
-            } else {
-                if (GameCanvas.var_game_PopupMenu_a.var_boolean_a) {
-                    if (var_boolean_arr_a[2]) {
-                        --GameCanvas.var_game_PopupMenu_a.var_int_a;
-                        if (GameCanvas.var_game_PopupMenu_a.var_int_a < 0) {
-                            GameCanvas.var_game_PopupMenu_a.var_int_a = GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size() - 1;
+                    GameCanvas.var_game_GameHelper10_a.f = GameCanvas.var_game_GameHelper10_a.c;
+                    if (Math.abs(GameHelper10.g - GameHelper10.h) < 15 && GameHelper10.h < 0) {
+                        GameHelper10.g = 0;
+                    }
+                    if (Math.abs(GameHelper10.g - GameHelper10.h) < 10 && GameHelper10.h > GameHelper10.k) {
+                        GameHelper10.g = GameHelper10.k;
+                    }
+                } else if (GameCanvas.var_game_PopupMenu_a.var_boolean_a) {
+                    if (GameCanvas.var_game_PopupMenu_a.d > GameCanvas.var_game_PopupMenu_a.b) {
+                        n = GameCanvas.var_game_PopupMenu_a.d - GameCanvas.var_game_PopupMenu_a.b >> 1;
+                        if (n <= 0) {
+                            n = 1;
                         }
-                    } else if (var_boolean_arr_a[8]) {
-                        ++GameCanvas.var_game_PopupMenu_a.var_int_a;
-                        if (GameCanvas.var_game_PopupMenu_a.var_int_a > GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size() - 1) {
-                            GameCanvas.var_game_PopupMenu_a.var_int_a = 0;
-                        }
-                    } else if (var_boolean_arr_a[5] || var_boolean_arr_a[12] || var_boolean_arr_a[13] || BaseScreen.boolean_a((byte)2) || BaseScreen.boolean_a((byte)0) || BaseScreen.boolean_a((byte)1)) {
-                        GameCanvas.var_game_PopupMenu_a.var_boolean_a = false;
-                        if (GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size() > 0) {
-                            ((GameCommand)GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.elementAt((int)GameCanvas.var_game_PopupMenu_a.var_int_a)).var_game_IActionListener_a.a();
+                        object = var_game_PopupMenu_a;
+                        ((PopupMenu)object).d -= n;
+                    }
+                    GameCanvas.var_game_PopupMenu_a.d = GameCanvas.var_game_PopupMenu_a.b;
+                }
+                int ticks = getTicksPerLoop();
+                for (int t = 0; t < ticks; ++t) {
+                    for (n = var_java_util_Vector_a.size() - 1; n >= 0; --n) {
+                        if (n < var_java_util_Vector_a.size()) {
+                            Point4D p4d = (Point4D)var_java_util_Vector_a.elementAt(n);
+                            if (p4d != null) {
+                                p4d.a();
+                            }
                         }
                     }
-                    if (var_boolean_c && GameCanvas.a(0, GameCanvas.var_game_PopupMenu_a.b, var_int_b, GameCanvas.var_game_PopupMenu_a.c)) {
-                        n = (g - GameCanvas.var_game_PopupMenu_a.b) / 30;
-                        if (GameCanvas.var_game_PopupMenu_a.var_int_a != n) {
-                            GameCanvas.var_game_PopupMenu_a.var_int_a = n;
-                        } else {
+                    BaseScreen curScreen = var_game_BaseScreen_a;
+                    if (curScreen != null) {
+                        curScreen.c();
+                    }
+                }
+                if (var_boolean_e && ++j >= 20) {
+                    j = 0;
+                    var_boolean_e = false;
+                    object = GameHelper01.b;
+                    synchronized (object) {
+                        GameHelper01.b.notifyAll();
+                    }
+                }
+                if (GameCanvas.var_game_GameHelper10_a.var_boolean_a) {
+                    var_game_GameHelper10_a.a();
+                } else {
+                    if (GameCanvas.var_game_PopupMenu_a.var_boolean_a) {
+                        if (var_boolean_arr_a[2]) {
+                            --GameCanvas.var_game_PopupMenu_a.var_int_a;
+                            if (GameCanvas.var_game_PopupMenu_a.var_int_a < 0) {
+                                GameCanvas.var_game_PopupMenu_a.var_int_a = GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size() - 1;
+                            }
+                        } else if (var_boolean_arr_a[8]) {
+                            ++GameCanvas.var_game_PopupMenu_a.var_int_a;
+                            if (GameCanvas.var_game_PopupMenu_a.var_int_a > GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size() - 1) {
+                                GameCanvas.var_game_PopupMenu_a.var_int_a = 0;
+                            }
+                        } else if (var_boolean_arr_a[5] || var_boolean_arr_a[12] || var_boolean_arr_a[13] || BaseScreen.boolean_a((byte)2) || BaseScreen.boolean_a((byte)0) || BaseScreen.boolean_a((byte)1)) {
                             GameCanvas.var_game_PopupMenu_a.var_boolean_a = false;
                             if (GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size() > 0) {
                                 ((GameCommand)GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.elementAt((int)GameCanvas.var_game_PopupMenu_a.var_int_a)).var_game_IActionListener_a.a();
                             }
                         }
+                        if (var_boolean_c && GameCanvas.a(0, GameCanvas.var_game_PopupMenu_a.b, var_int_b, GameCanvas.var_game_PopupMenu_a.c)) {
+                            n = (g - GameCanvas.var_game_PopupMenu_a.b) / 30;
+                            if (GameCanvas.var_game_PopupMenu_a.var_int_a != n) {
+                                GameCanvas.var_game_PopupMenu_a.var_int_a = n;
+                            } else {
+                                GameCanvas.var_game_PopupMenu_a.var_boolean_a = false;
+                                if (GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size() > 0) {
+                                    ((GameCommand)GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.elementAt((int)GameCanvas.var_game_PopupMenu_a.var_int_a)).var_game_IActionListener_a.a();
+                                }
+                            }
+                        }
+                        BaseScreen.m();
                     }
-                    BaseScreen.m();
-                }
-                if (var_game_GameHelper21_a != null) {
-                    var_game_GameHelper21_a.void_a();
-                } else {
-                    if (var_boolean_arr_a[12] && var_boolean_arr_a[13]) {
-                        ConnectionWatchdog.game_ConnectionWatchdog_a().j();
+                    if (var_game_GameHelper21_a != null) {
+                        var_game_GameHelper21_a.void_a();
+                    } else {
+                        if (var_boolean_arr_a[12] && var_boolean_arr_a[13]) {
+                            ConnectionWatchdog.game_ConnectionWatchdog_a().j();
+                        }
+                        BaseScreen curScreen = var_game_BaseScreen_a;
+                        if (curScreen != null) {
+                            curScreen.void_b();
+                        }
                     }
-                    var_game_BaseScreen_a.void_b();
                 }
-            }
-            var_boolean_c = false;
-            gameCanvas.repaint();
-            gameCanvas.serviceRepaints();
+                var_boolean_c = false;
+                long nowRepaint = System.currentTimeMillis();
+                if (nowRepaint - lastRepaintAt >= 16L) {
+                    lastRepaintAt = nowRepaint;
+                    gameCanvas.repaint();
+                    gameCanvas.serviceRepaints();
+                }
 
-            if (Runtime.getRuntime().freeMemory() < 102400L) {
-                System.gc();
+                if (Runtime.getRuntime().freeMemory() < 102400L) {
+                    System.gc();
+                }
+            } catch (Throwable t) {
+                long nowErr = System.currentTimeMillis();
+                if (nowErr - lastLoopErrorLogAt > 1000L) {
+                    lastLoopErrorLogAt = nowErr;
+                    System.out.println("[gc] loop error recovered: " + t);
+                    t.printStackTrace();
+                }
             }
             l = System.currentTimeMillis() - l;
             try {
                 Thread.sleep(l < var_long_lI1IlIlIl1 ? var_long_lI1IlIlIl1 - l : 1L);
-                continue;
             }
             catch (InterruptedException interruptedException) {
-                continue;
             }
         }
     }
 
     public final void paint(Graphics graphics) {
-        int n;
-        int n2;
-        var_game_BaseScreen_a.a(graphics);
-        if (var_game_GameHelper21_a != null) {
-            var_game_GameHelper21_a.a(graphics);
-        }
-        if (GameCanvas.var_game_GameHelper10_a.var_boolean_a) {
-            graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
-            BaseScreen.a(GameCanvas.var_game_GameHelper10_a.b - 2, GameCanvas.var_game_GameHelper10_a.c - 6, GameCanvas.var_game_GameHelper10_a.d, GameCanvas.var_game_GameHelper10_a.e + 12, graphics);
-            graphics.translate(GameCanvas.var_game_GameHelper10_a.b + 5, GameCanvas.var_game_GameHelper10_a.f + 2);
-            graphics.setClip(-5, 0, GameCanvas.var_game_GameHelper10_a.d, GameCanvas.var_game_GameHelper10_a.e);
-            graphics.translate(0, -GameHelper10.h);
-            for (n2 = 0; n2 < GameCanvas.var_game_GameHelper10_a.var_java_util_Vector_a.size(); ++n2) {
-                graphics.setColor(0);
-                if (n2 == GameCanvas.var_game_GameHelper10_a.var_int_a && GameCanvas.var_game_GameHelper10_a.c == GameCanvas.var_game_GameHelper10_a.f) {
-                    graphics.setColor(16768329);
-                    if (!var_boolean_d) {
-                        graphics.fillRect(0, n2 * (BaseScreen.var_int_o + GameCanvas.var_game_GameHelper10_a.l), GameCanvas.var_game_GameHelper10_a.d - 14, BaseScreen.var_int_o);
-                    } else {
-                        graphics.fillRect(0, n2 * (BaseScreen.var_int_o + GameCanvas.var_game_GameHelper10_a.l) + 1, GameCanvas.var_game_GameHelper10_a.d - 14, BaseScreen.var_int_o + 8);
-                    }
-                }
-                if (GameCanvas.var_game_GameHelper10_a.c != GameCanvas.var_game_GameHelper10_a.f) continue;
-                n = 3 + n2 * (BaseScreen.var_int_o + GameCanvas.var_game_GameHelper10_a.l) + (var_boolean_d ? 5 : 0);
-                FontRenderer.a.a(graphics, ((GameCommand)GameCanvas.var_game_GameHelper10_a.var_java_util_Vector_a.elementAt((int)n2)).var_java_lang_String_a, 5, n, 0);
+        try {
+            int n;
+            int n2;
+            BaseScreen curScreen = var_game_BaseScreen_a;
+            if (curScreen != null) {
+                curScreen.a(graphics);
             }
-            graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
-            graphics.setClip(-1000, -1000, 2000, 2000);
-            n2 = (byte)(var_boolean_d ? 12 : 3);
-            FontRenderer.a.a(graphics, StringUtils.dF(), 5, var_int_c - FontRenderer.a.a() - n2, 0);
-            FontRenderer.a.a(graphics, StringUtils.cq(), var_int_b - 5, var_int_c - FontRenderer.a.a() - n2, 1);
-        } else if (GameCanvas.var_game_PopupMenu_a.var_boolean_a) {
+            GameHelper21 dlg = var_game_GameHelper21_a;
+            if (dlg != null) {
+                dlg.a(graphics);
+            }
+            if (GameCanvas.var_game_GameHelper10_a.var_boolean_a) {
+                graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
+                BaseScreen.a(GameCanvas.var_game_GameHelper10_a.b - 2, GameCanvas.var_game_GameHelper10_a.c - 6, GameCanvas.var_game_GameHelper10_a.d, GameCanvas.var_game_GameHelper10_a.e + 12, graphics);
+                graphics.translate(GameCanvas.var_game_GameHelper10_a.b + 5, GameCanvas.var_game_GameHelper10_a.f + 2);
+                graphics.setClip(-5, 0, GameCanvas.var_game_GameHelper10_a.d, GameCanvas.var_game_GameHelper10_a.e);
+                graphics.translate(0, -GameHelper10.h);
+                for (n2 = 0; n2 < GameCanvas.var_game_GameHelper10_a.var_java_util_Vector_a.size(); ++n2) {
+                    graphics.setColor(0);
+                    if (n2 == GameCanvas.var_game_GameHelper10_a.var_int_a && GameCanvas.var_game_GameHelper10_a.c == GameCanvas.var_game_GameHelper10_a.f) {
+                        graphics.setColor(16768329);
+                        if (!var_boolean_d) {
+                            graphics.fillRect(0, n2 * (BaseScreen.var_int_o + GameCanvas.var_game_GameHelper10_a.l), GameCanvas.var_game_GameHelper10_a.d - 14, BaseScreen.var_int_o);
+                        } else {
+                            graphics.fillRect(0, n2 * (BaseScreen.var_int_o + GameCanvas.var_game_GameHelper10_a.l) + 1, GameCanvas.var_game_GameHelper10_a.d - 14, BaseScreen.var_int_o + 8);
+                        }
+                    }
+                    if (GameCanvas.var_game_GameHelper10_a.c != GameCanvas.var_game_GameHelper10_a.f) continue;
+                    n = 3 + n2 * (BaseScreen.var_int_o + GameCanvas.var_game_GameHelper10_a.l) + (var_boolean_d ? 5 : 0);
+                    FontRenderer.a.a(graphics, ((GameCommand)GameCanvas.var_game_GameHelper10_a.var_java_util_Vector_a.elementAt((int)n2)).var_java_lang_String_a, 5, n, 0);
+                }
+                graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
+                graphics.setClip(-1000, -1000, 2000, 2000);
+                n2 = (byte)(var_boolean_d ? 12 : 3);
+                FontRenderer.a.a(graphics, StringUtils.dF(), 5, var_int_c - FontRenderer.a.a() - n2, 0);
+                FontRenderer.a.a(graphics, StringUtils.cq(), var_int_b - 5, var_int_c - FontRenderer.a.a() - n2, 1);
+            } else if (GameCanvas.var_game_PopupMenu_a.var_boolean_a) {
+                graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
+                graphics.setClip(0, 0, var_int_b, var_int_c);
+                BaseScreen.a(graphics, GameCanvas.var_game_PopupMenu_a.b - 25, 4, GameCanvas.var_game_PopupMenu_a.c + 25, "");
+                n2 = (byte)(var_boolean_d ? 30 : 24);
+                for (int i = 0; i < GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size(); ++i) {
+                    graphics.setColor(0);
+                    if (i == GameCanvas.var_game_PopupMenu_a.var_int_a) {
+                        graphics.setColor(16768329);
+                        graphics.fillRect(var_int_b / 2 - 85, GameCanvas.var_game_PopupMenu_a.b + i * n2 - 1, 170, 24);
+                    }
+                    n = GameCanvas.var_game_PopupMenu_a.b + i * n2;
+                    FontRenderer.f.a(graphics, ((GameCommand)GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.elementAt((int)i)).var_java_lang_String_a, var_int_d, n, 2);
+                }
+            }
+            graphics.setClip(0, 0, 1000, 1000);
+            for (n2 = 0; n2 < var_java_util_Vector_a.size(); ++n2) {
+                try {
+                    Point4D p4d = (Point4D)var_java_util_Vector_a.elementAt(n2);
+                    if (p4d != null) {
+                        p4d.a(graphics);
+                    }
+                } catch (Exception ignored) {
+                    break;
+                }
+            }
             graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
             graphics.setClip(0, 0, var_int_b, var_int_c);
-            BaseScreen.a(graphics, GameCanvas.var_game_PopupMenu_a.b - 25, 4, GameCanvas.var_game_PopupMenu_a.c + 25, "");
-            n2 = (byte)(var_boolean_d ? 30 : 24);
-            for (int i = 0; i < GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.size(); ++i) {
-                graphics.setColor(0);
-                if (i == GameCanvas.var_game_PopupMenu_a.var_int_a) {
-                    graphics.setColor(16768329);
-                    graphics.fillRect(var_int_b / 2 - 85, GameCanvas.var_game_PopupMenu_a.b + i * n2 - 1, 170, 24);
-                }
-                n = GameCanvas.var_game_PopupMenu_a.b + i * n2;
-                FontRenderer.f.a(graphics, ((GameCommand)GameCanvas.var_game_PopupMenu_a.var_java_util_Vector_a.elementAt((int)i)).var_java_lang_String_a, var_int_d, n, 2);
+            CaptchaClient73.paint(graphics, var_int_b, var_int_c);
+        } catch (Throwable t) {
+            long nowErr = System.currentTimeMillis();
+            if (nowErr - lastLoopErrorLogAt > 1000L) {
+                lastLoopErrorLogAt = nowErr;
+                System.out.println("[gc] paint error recovered: " + t);
             }
         }
-        graphics.setClip(0, 0, 1000, 1000);
-        for (n2 = 0; n2 < var_java_util_Vector_a.size(); ++n2) {
-            ((Point4D)var_java_util_Vector_a.elementAt(n2)).a(graphics);
-        }
-        graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
-        graphics.setClip(0, 0, var_int_b, var_int_c);
-        CaptchaClient73.paint(graphics, var_int_b, var_int_c);
     }
 
     public final void keyPressed(int n) {

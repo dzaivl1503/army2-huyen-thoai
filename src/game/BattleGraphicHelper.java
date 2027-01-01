@@ -62,13 +62,27 @@ public final class BattleGraphicHelper {
 
     public final void a() {
         for (int i = 0; i < this.I1l1IIII.size(); ++i) {
-            ((RankingScreen)this.I1l1IIII.elementAt(i)).a();
+            try {
+                RankingScreen rs = (RankingScreen)this.I1l1IIII.elementAt(i);
+                if (rs != null) {
+                    rs.a();
+                }
+            } catch (Exception ignored) {
+                break;
+            }
         }
     }
 
     public final void a(Graphics graphics) {
         for (int i = 0; i < this.I1l1IIII.size(); ++i) {
-            ((RankingScreen)this.I1l1IIII.elementAt(i)).a(graphics);
+            try {
+                RankingScreen rs = (RankingScreen)this.I1l1IIII.elementAt(i);
+                if (rs != null) {
+                    rs.a(graphics);
+                }
+            } catch (Exception ignored) {
+                break;
+            }
         }
     }
 

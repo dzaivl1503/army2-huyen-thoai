@@ -154,16 +154,22 @@ public final class ServerManager
                 GameCanvas.var_game_GameHelper21_a = GameCanvas.var_game_GameHelper20_a;
                 return;
             }
-            BattleManager.game_PlayerEntity_a((int) n).var_int_o = -1;
-            BattleManager.game_PlayerEntity_a((int) n).var_java_lang_String_a = "";
+            PlayerEntity kickedPe = BattleManager.game_PlayerEntity_a((int) n);
+            if (kickedPe != null) {
+                kickedPe.var_int_o = -1;
+                kickedPe.var_java_lang_String_a = "";
+            }
             return;
         }
         if (n == TerrainMidlet.myInfo.var_int_a) {
             GameHelper05.var_game_GameHelper05_a.b_();
             return;
         }
-        BattleManager.game_PlayerEntity_a((int) n).var_int_o = -1;
-        BattleManager.game_PlayerEntity_a((int) n).var_java_lang_String_a = "";
+        PlayerEntity kickedPe7 = BattleManager.game_PlayerEntity_a((int) n);
+        if (kickedPe7 != null) {
+            kickedPe7.var_int_o = -1;
+            kickedPe7.var_java_lang_String_a = "";
+        }
     }
 
     public final void a(byte by, byte by2, Vector vector, String string) {

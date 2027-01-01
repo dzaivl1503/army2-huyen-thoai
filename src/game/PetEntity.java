@@ -190,7 +190,15 @@ public final class PetEntity {
     }
 
     public final int a(int n, int n2) {
-        return this.var_int_arr_a[n2 * this.var_int_a + n];
+        int[] arr = this.var_int_arr_a;
+        if (arr == null || n < 0 || n2 < 0 || n >= this.var_int_a || n2 >= this.var_int_b) {
+            return 0;
+        }
+        int idx = n2 * this.var_int_a + n;
+        if (idx < 0 || idx >= arr.length) {
+            return 0;
+        }
+        return arr[idx];
     }
 
     static {

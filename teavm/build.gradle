@@ -20,6 +20,7 @@ tasks.register('syncWebCoreSources', Sync) {
     exclude 'javax/microedition/io/Connector.java'
     exclude 'javax/microedition/io/SocketConnection.java'
     exclude 'javax/microedition/io/HttpConnection.java'
+    exclude 'javax/microedition/lcdui/Display.java'
     exclude 'javax/microedition/midlet/MIDlet.java'
     exclude 'tab/tab1/ThreadWatchdog.java'
     exclude 'tab/tab1/ArmyTab.java'

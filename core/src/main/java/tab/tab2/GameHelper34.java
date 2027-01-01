@@ -173,9 +173,14 @@ public final class GameHelper34 {
 
     public static boolean a(int n, int n2) {
         for (int i = 0; i < var_java_util_Vector_a.size(); ++i) {
-            PetEntity petEntity = (PetEntity)var_java_util_Vector_a.elementAt(i);
-            if (!DataUtils.a(n, n2, petEntity.c, petEntity.d, petEntity.var_int_a, petEntity.var_int_b) || !DataUtils.boolean_a(petEntity.a(n - petEntity.c, n2 - petEntity.d))) continue;
-            return true;
+            try {
+                PetEntity petEntity = (PetEntity)var_java_util_Vector_a.elementAt(i);
+                if (petEntity == null || petEntity.var_int_arr_a == null) continue;
+                if (!DataUtils.a(n, n2, petEntity.c, petEntity.d, petEntity.var_int_a, petEntity.var_int_b) || !DataUtils.boolean_a(petEntity.a(n - petEntity.c, n2 - petEntity.d))) continue;
+                return true;
+            } catch (Exception ignored) {
+                break;
+            }
         }
         return false;
     }
@@ -257,9 +262,13 @@ public final class GameHelper34 {
         int n4 = PetEntity.a(by);
         int n5 = PetEntity.b(by);
         for (n3 = 0; n3 < var_java_util_Vector_a.size(); ++n3) {
-            object = (PetEntity)var_java_util_Vector_a.elementAt(n3);
-            if (!((PetEntity)object).var_boolean_b || !DataUtils.a(n - n4 / 2, n2 - n5 / 2, n4, n5, ((PetEntity)object).c, ((PetEntity)object).d, ((PetEntity)object).var_int_a, ((PetEntity)object).var_int_b)) continue;
-            ((PetEntity)object).a(n, n2, by);
+            try {
+                object = (PetEntity)var_java_util_Vector_a.elementAt(n3);
+                if (object == null || ((PetEntity)object).var_int_arr_a == null || !((PetEntity)object).var_boolean_b || !DataUtils.a(n - n4 / 2, n2 - n5 / 2, n4, n5, ((PetEntity)object).c, ((PetEntity)object).d, ((PetEntity)object).var_int_a, ((PetEntity)object).var_int_b)) continue;
+                ((PetEntity)object).a(n, n2, by);
+            } catch (Exception ignored) {
+                break;
+            }
         }
         for (n3 = 0; n3 < BattleManager.var_game_PlayerEntity_arr_a.length; ++n3) {
             if (BattleManager.var_game_PlayerEntity_arr_a[n3] == null) continue;
@@ -289,8 +298,13 @@ public final class GameHelper34 {
             var_game_ClanScreen_a.b();
         }
         for (int i = 0; i < var_java_util_Vector_a.size(); ++i) {
-            if (var_java_util_Vector_a.elementAt(i) == null) continue;
-            ((PetEntity)var_java_util_Vector_a.elementAt(i)).a();
+            try {
+                PetEntity pe = (PetEntity)var_java_util_Vector_a.elementAt(i);
+                if (pe == null) continue;
+                pe.a();
+            } catch (Exception ignored) {
+                break;
+            }
         }
     }
 

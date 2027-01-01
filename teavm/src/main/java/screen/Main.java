@@ -57,6 +57,14 @@ public class Main extends Game {
         void call();
     }
 
+    @JSFunctor
+    public interface HitTestCb extends JSObject {
+        int call(float nx, float ny);
+    }
+
+    @JSBody(script = "return !!window.army2InputOpen;")
+    public static native boolean isWebInputOpen();
+
     @JSBody(script = "return window.innerWidth || 1280;")
     public static native int getCssWidth();
 
@@ -70,42 +78,70 @@ public class Main extends Game {
             "window.army2ToggleKeypad = function() { cb(); };")
     private static native void exposeToggleKeypad(VoidCb cb);
 
-    @JSBody(params = {"cb"}, script =
+    @JSBody(params = {"cb", "hitTestCb"}, script =
             "var c = document.getElementById('canvas');"
             + "if (!c) return;"
             + "var down = false;"
-            + "function norm(ev) {"
+            + "var lastTouchNorm = null;"
+            + "function normXY(clientX, clientY) {"
             + "  var r = c.getBoundingClientRect();"
             + "  if (r.width <= 0 || r.height <= 0) return null;"
-            + "  var nx = (ev.clientX - r.left) / r.width;"
-            + "  var ny = (ev.clientY - r.top) / r.height;"
+            + "  var nx = (clientX - r.left) / r.width;"
+            + "  var ny = (clientY - r.top) / r.height;"
             + "  if (nx < 0) nx = 0; else if (nx > 1) nx = 1;"
             + "  if (ny < 0) ny = 0; else if (ny > 1) ny = 1;"
             + "  return [nx, ny];"
             + "}"
+            + "function norm(ev) { return normXY(ev.clientX, ev.clientY); }"
+            + "function tryPrime(p) {"
+            + "  if (!p || window.army2InputOpen) return;"
+            + "  try {"
+            + "    var mode = hitTestCb(p[0], p[1]);"
+            + "    if (mode >= 0 && typeof window.army2PrimeInput === 'function') {"
+            + "      window.army2PrimeInput(mode);"
+            + "    }"
+            + "  } catch(e) {}"
+            + "}"
             + "c.addEventListener('pointerdown', function(ev) {"
+            + "  if (window.army2InputOpen) return;"
             + "  if (ev.pointerType === 'mouse' && ev.button !== 0) return;"
             + "  c.focus();"
             + "  down = true;"
             + "  try { c.setPointerCapture(ev.pointerId); } catch(e) {}"
             + "  var p = norm(ev);"
-            + "  if (p) cb(0, p[0], p[1]);"
+            + "  if (p) {"
+            + "    lastTouchNorm = p;"
+            + "    cb(0, p[0], p[1]);"
+            + "  }"
             + "});"
             + "c.addEventListener('pointermove', function(ev) {"
-            + "  if (!down) return;"
+            + "  if (!down || window.army2InputOpen) return;"
             + "  var p = norm(ev);"
-            + "  if (p) cb(1, p[0], p[1]);"
+            + "  if (p) {"
+            + "    lastTouchNorm = p;"
+            + "    cb(1, p[0], p[1]);"
+            + "  }"
             + "});"
             + "function endPtr(ev) {"
             + "  if (!down) return;"
             + "  down = false;"
             + "  try { c.releasePointerCapture(ev.pointerId); } catch(e) {}"
             + "  var p = norm(ev);"
-            + "  if (p) cb(2, p[0], p[1]);"
+            + "  if (p) {"
+            + "    lastTouchNorm = p;"
+            + "    if (ev.type === 'pointerup') tryPrime(p);"
+            + "    cb(2, p[0], p[1]);"
+            + "  }"
             + "}"
             + "c.addEventListener('pointerup', endPtr);"
-            + "c.addEventListener('pointercancel', endPtr);")
-    private static native void hookPointerEvents(PointerCb cb);
+            + "c.addEventListener('pointercancel', endPtr);"
+            + "c.addEventListener('touchend', function(ev) {"
+            + "  if (window.army2InputOpen) return;"
+            + "  var t = (ev.changedTouches && ev.changedTouches.length > 0) ? ev.changedTouches[0] : null;"
+            + "  var p = t ? normXY(t.clientX, t.clientY) : lastTouchNorm;"
+            + "  if (p) tryPrime(p);"
+            + "}, {passive: true});")
+    private static native void hookPointerEvents(PointerCb cb, HitTestCb hitTestCb);
 
     public static int getSafeTopInset() {
         return safeTopInset;
@@ -194,6 +230,10 @@ public class Main extends Game {
                 } else {
                     sc.pointerReleased(x, y);
                 }
+            }, (nx, ny) -> {
+                int x = Math.round(nx * WIDTH);
+                int y = Math.round(ny * HEIGHT);
+                return tab.tab1.ArmyTab.hitTestWebInputMode(x, y);
             });
         }
 
@@ -388,6 +428,9 @@ public class Main extends Game {
     public class MyInputProcessor implements InputProcessor {
         @Override
         public boolean keyDown(int keycode) {
+            if (isWebInputOpen()) {
+                return false;
+            }
             if (keycode == Input.Keys.F9) {
                 ScreenManager.instance.toggleKeypad();
                 return true;
@@ -403,6 +446,9 @@ public class Main extends Game {
 
         @Override
         public boolean keyUp(int keycode) {
+            if (isWebInputOpen()) {
+                return false;
+            }
             if (screen == null) return false;
             int k = mapWebKey(keycode);
             if (k != 0) {
@@ -414,6 +460,9 @@ public class Main extends Game {
 
         @Override
         public boolean keyTyped(char character) {
+            if (isWebInputOpen()) {
+                return false;
+            }
             if (screen == null) return false;
             if (character >= 32 && character < 127) {
                 boolean handledByKeyDown = (character >= 'a' && character <= 'z')

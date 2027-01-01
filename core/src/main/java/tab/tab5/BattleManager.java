@@ -118,13 +118,16 @@ public final class BattleManager {
     }
 
     public static PlayerEntity game_PlayerEntity_a() {
-        if (var_game_PlayerEntity_arr_a[var_byte_a] != null) {
+        if (var_game_PlayerEntity_arr_a != null && var_byte_a >= 0 && var_byte_a < var_game_PlayerEntity_arr_a.length && var_game_PlayerEntity_arr_a[var_byte_a] != null) {
             return var_game_PlayerEntity_arr_a[var_byte_a];
         }
         return null;
     }
 
     public static PlayerEntity game_PlayerEntity_a(int n) {
+        if (var_game_PlayerEntity_arr_a == null) {
+            return null;
+        }
         for (int i = 0; i < var_game_PlayerEntity_arr_a.length; ++i) {
             if (var_game_PlayerEntity_arr_a[i] == null || BattleManager.var_game_PlayerEntity_arr_a[i].var_int_o != n) continue;
             return var_game_PlayerEntity_arr_a[i];
